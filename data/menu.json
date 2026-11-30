@@ -2,175 +2,94 @@
   "status": "ok",
   "school": "Nynässkolan",
   "year": 2026,
-  "week": 48,
+  "week": 49,
   "days": [
     {
-      "date": "2026-11-23",
-      "label": "Måndag - Vecka 48",
+      "date": "2026-11-30",
+      "label": "Måndag - Vecka 49",
       "meals": [
         {
-          "name": "Quorn Bolognese med pasta",
+          "name": "Quorn Tikka masala serveras med ris",
           "description": ""
         },
         {
-          "name": "Krämig ost- och skinksås med pasta",
+          "name": "Tikka masala serveras med ris",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-11-24",
-      "label": "Tisdag - Vecka 48",
+      "date": "2026-12-01",
+      "label": "Tisdag - Vecka 49",
       "meals": [
         {
-          "name": "Salsagratinerad quorn med nachoströssel och potatis",
+          "name": "Potatisbullar med linsfräs och lingonsylt",
           "description": ""
         },
         {
-          "name": "Salsafisk med nachoströssel och potatis",
+          "name": "Potatisbullar med keso och lingonsylt",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-11-25",
-      "label": "Onsdag - Vecka 48",
+      "date": "2026-12-02",
+      "label": "Onsdag - Vecka 49",
       "meals": [
         {
-          "name": "Färsruta med gräddsås, potatis och lingonsylt",
+          "name": "Tomat- och linssås med pasta",
           "description": ""
         },
         {
-          "name": "Köttfärsruta med gräddsås, potatis och lingonsylt",
+          "name": "Köttfärssås med pasta",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-11-26",
-      "label": "Torsdag - Vecka 48",
+      "date": "2026-12-03",
+      "label": "Torsdag - Vecka 49",
       "meals": [
         {
-          "name": "Skolmaten 80 år! Vi firar med pannkaksfest!",
+          "name": "Tacofärsgratäng med potatis, mild salsacrème",
           "description": ""
         },
         {
-          "name": "Pannkakor med sylt, grädde och fruktsallad",
+          "name": "Kökets pankopanerade fisk med remouladsås och kokt potatis",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-11-27",
-      "label": "Fredag - Vecka 48",
+      "date": "2026-12-04",
+      "label": "Fredag - Vecka 49",
       "meals": [
         {
-          "name": "Kebabkryddade beanbites, vitlöksdressing, tomat- & persiljesallad och bulgur",
+          "name": "Vitlöksdoftande beanflakes med kall bearnaise och rostad potatis",
           "description": ""
         },
         {
-          "name": "Kycklingpannbiff, vitlöksdressing, tomat- & persiljesallad och bulgur",
+          "name": "Vitlökskyckling med kall bearnaise och rostad potatis",
           "description": ""
         }
       ],
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-11-29T19:22:44+00:00",
+  "fetchedAt": "2026-11-30T01:58:45+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
-    {
-      "year": 2026,
-      "week": 48,
-      "days": [
-        {
-          "date": "2026-11-23",
-          "label": "Måndag - Vecka 48",
-          "meals": [
-            {
-              "name": "Quorn Bolognese med pasta",
-              "description": ""
-            },
-            {
-              "name": "Krämig ost- och skinksås med pasta",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-11-24",
-          "label": "Tisdag - Vecka 48",
-          "meals": [
-            {
-              "name": "Salsagratinerad quorn med nachoströssel och potatis",
-              "description": ""
-            },
-            {
-              "name": "Salsafisk med nachoströssel och potatis",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-11-25",
-          "label": "Onsdag - Vecka 48",
-          "meals": [
-            {
-              "name": "Färsruta med gräddsås, potatis och lingonsylt",
-              "description": ""
-            },
-            {
-              "name": "Köttfärsruta med gräddsås, potatis och lingonsylt",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-11-26",
-          "label": "Torsdag - Vecka 48",
-          "meals": [
-            {
-              "name": "Skolmaten 80 år! Vi firar med pannkaksfest!",
-              "description": ""
-            },
-            {
-              "name": "Pannkakor med sylt, grädde och fruktsallad",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-11-27",
-          "label": "Fredag - Vecka 48",
-          "meals": [
-            {
-              "name": "Kebabkryddade beanbites, vitlöksdressing, tomat- & persiljesallad och bulgur",
-              "description": ""
-            },
-            {
-              "name": "Kycklingpannbiff, vitlöksdressing, tomat- & persiljesallad och bulgur",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        }
-      ]
-    },
     {
       "year": 2026,
       "week": 49,
       "days": [
         {
           "date": "2026-11-30",
-          "label": "",
+          "label": "Måndag - Vecka 49",
           "meals": [
             {
               "name": "Quorn Tikka masala serveras med ris",
@@ -185,7 +104,7 @@
         },
         {
           "date": "2026-12-01",
-          "label": "",
+          "label": "Tisdag - Vecka 49",
           "meals": [
             {
               "name": "Potatisbullar med linsfräs och lingonsylt",
@@ -200,10 +119,10 @@
         },
         {
           "date": "2026-12-02",
-          "label": "",
+          "label": "Onsdag - Vecka 49",
           "meals": [
             {
-              "name": "Tomat- och linssås med  pasta",
+              "name": "Tomat- och linssås med pasta",
               "description": ""
             },
             {
@@ -215,7 +134,7 @@
         },
         {
           "date": "2026-12-03",
-          "label": "",
+          "label": "Torsdag - Vecka 49",
           "meals": [
             {
               "name": "Tacofärsgratäng med potatis, mild salsacrème",
@@ -230,7 +149,7 @@
         },
         {
           "date": "2026-12-04",
-          "label": "",
+          "label": "Fredag - Vecka 49",
           "meals": [
             {
               "name": "Vitlöksdoftande beanflakes med kall bearnaise och rostad potatis",
