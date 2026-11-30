@@ -80,7 +80,7 @@
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-11-30T01:58:45+00:00",
+  "fetchedAt": "2026-11-30T11:46:51+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
     {
@@ -330,6 +330,51 @@
       "year": 2026,
       "week": 52,
       "days": [
+        {
+          "date": "2026-12-21",
+          "label": "",
+          "meals": [
+            {
+              "name": "Krämig sås med morot och zucchini, serveras med pasta",
+              "description": ""
+            },
+            {
+              "name": "Krämig sås med rökt kyckling och ost, serveras med pasta",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2026-12-22",
+          "label": "",
+          "meals": [
+            {
+              "name": "Wok med quorn och grönsaker, sötsur sås och ris",
+              "description": ""
+            },
+            {
+              "name": "Kycklingwok med grönsaker, sötsur sås och ris",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2026-12-23",
+          "label": "",
+          "meals": [
+            {
+              "name": "Kökets linsbiff med sourcream & oniondressing och klyftpotatis",
+              "description": ""
+            },
+            {
+              "name": "Grönsaksnuggets med sourcream & oniondressing och klyftpotatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
         {
           "date": "2026-12-24",
           "label": "",
