@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Direkt test</title>
+  <style>body{font-family:system-ui;padding:20px;}</style>
+</head>
+<body>
+  <h1>🔬 Direkt URL-test</h1>
+  <p>Testar att hämta data/menu.json via direkt URL:</p>
+  
+  <script>
+    // Direct URL fetch test
+    fetch('https://kallekalsong.github.io/Nynasskolan-Matsedel/data/menu.json?t=' + Date.now())
+      .then(r => {
+        console.log('Status:', r.status);
+        return r.text();
+      })
+      .then(text => {
+        const data = JSON.parse(text);
+        document.body.innerHTML = 
+          '<h2>✅ OK!</h2><p>Status: ' + document.getElementById('status').dataset.status + '</p>' +
+          '<pre>' + text.slice(0, 300) + '...</pre>';
+      })
+      .catch(err => {
+        console.error(err);
+        document.body.innerHTML = '<h2>❌ FEL</h2><pre>' + err.message + '</pre>';
+      });
+
+    // Also test relative URL
+    fetch('data/menu.json?t=' + Date.now())
+      .then(r => {
+        document.getElementById('status').dataset.status = r.status;
+        console.log('Relative URL status:', r.status);
+      })
+      .catch(err => console.error('Relative URL error:', err));
+  </script>
+</body>
+</html>
