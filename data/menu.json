@@ -1,5 +1,6 @@
 {
   "status": "ok",
+  "cache_bust_force_rebuild": true,
   "school": "Nynässkolan",
   "year": 2026,
   "week": 49,
