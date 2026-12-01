@@ -16,177 +16,185 @@
   <title>Matsedel · Nynässkolan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-01-updated">
-  <script src="app.js?v=2026-12-01-debug-logs-force-rebuild" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Weather widget (Open-Meteo, no API key needed) -->
+  <link rel="stylesheet" href="https://unpkg.com/@fontsource/roboto@5.0.8/index.css">
+  
+  <script src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#menu-heading">Hoppa till veckans matsedel</a>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Nynässkolans matsedel, startsida">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/nynas-logo.svg" alt=""></span>
-        <span class="brand-copy"><strong>Skolmåltiden</strong><small>GÄVLE KOMMUN</small></span>
+  <a class="skip-link" href="#main-content">Hoppa över till innehåll</a>
+  
+  <header class="site-header" role="banner">
+    <div class="header-container">
+      <a href="/" aria-label="Gå tillbaka till startsidan">
+        <img src="assets/nynas-logo.svg" alt="Nynässkolans logotyp" class="logo" width="140" height="56">
       </a>
-      <span class="live"><span></span> Officiell matsedel</span>
-    </header>
+      <h1>Nynässkolans matsedel</h1>
+      
+      <nav class="header-nav" role="navigation" aria-label="Huvudmeny">
+        <button id="settings-button" class="icon-button settings-trigger" aria-expanded="false" aria-controls="settings-panel" title="Inställningar">⚙️</button>
+      </nav>
+      
+      <div class="header-actions" role="group" aria-label="Sidverktyg">
+        <a id="current-week-button" href="" class="btn btn-primary" aria-labelledby="current-week-title">Denna vecka</a>
+        <button id="week-share-button" class="icon-button share-trigger" aria-haspopup="true" aria-expanded="false" title="Kopiera länk till denna vecka">🔗</button>
+        <button id="refresh-button" class="icon-button refresh-trigger" title="Uppdatera matsedeln" aria-label="Uppdatera matsedel">🔄</button>
+        <button id="print-button" class="icon-button print-trigger" title="Skriv ut / PDF" aria-label="Skriv ut eller skapa PDF">🖨️</button>
+      </div>
+    </div>
+  </header>
 
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <p class="eyebrow">GOTT, GRÖNT &amp; NÄRINGSRIKT</p>
-        <h1 id="page-title">Nynässkolans<br><span>matsedel</span></h1>
-        <p class="intro">Här hittar du veckans luncher. Vi lagar mat för att ge både energi och matglädje under hela skoldagen.</p>
-        <div class="week-picker" aria-label="Välj matsedelsvecka"><button id="previous-week" class="week-arrow" type="button" aria-label="Visa föregående publicerade vecka" disabled>‹</button><div class="week-label"><span class="calendar-icon" aria-hidden="true">▦</span><select id="week-select" class="week-select" aria-label="Välj en publicerad matsedelsvecka" aria-live="polite" disabled><option value="">Hämtar veckans meny…</option></select></div><button id="next-week" class="week-arrow" type="button" aria-label="Visa nästa publicerade vecka" disabled>›</button><button id="current-week-button" class="current-week-button" type="button" hidden>Den här veckan</button><button id="week-share-button" class="week-share-button" type="button" aria-label="Kopiera länk till den här veckan">Dela veckan</button></div><p id="week-notice" class="week-notice" aria-live="polite"></p><p id="week-share-status" class="week-share-status" role="status" aria-live="polite"></p>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="sun"></div><div class="plate"><div class="plate-inner"><span class="food food-one"></span><span class="food food-two"></span><span class="food food-three"></span><span class="food food-four"></span><span class="herb">✳</span></div></div>
-        <div class="leaf leaf-one"></div><div class="leaf leaf-two"></div><div class="sparkle">✳</div>
-      </div>
+  <main id="main-content" role="main">
+    <!-- Weather Widget -->
+    <section class="weather-section" aria-labelledby="weather-heading">
+      <h2 id="weather-heading" class="visually-hidden">Väderwidget för Gävle</h2>
+      <div id="weather-container"></div>
     </section>
 
-    <section class="menu-section" aria-labelledby="menu-heading">
-      <div class="section-heading"><div><p class="eyebrow">VECKANS LUNCHER</p><h2 id="menu-heading" tabindex="-1">Vad står på menyn?</h2></div><button id="refresh-button" class="refresh" type="button" aria-label="Uppdatera matsedel och väder"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 7A7 7 0 1 0 17 11M16.5 3v4h-4"/></svg><span>Uppdatera</span></button><button id="print-button" class="print-button" type="button" aria-label="Skriv ut matsedeln eller spara som PDF"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7V3h10v4M5 14H3V8h14v6h-2M5 11h10v6H5z"/></svg><span>Skriv ut / PDF</span></button><button id="settings-button" class="settings-button" type="button" aria-label="Öppna inställningspanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.13 0 .25.01.37.03a8.96 8.96 0 0 1 5.71 2.68c.84.84 1.38 1.95 1.56 3.13h-3.38c-.12-.29-.23-.58-.33-.87a6.97 6.97 0 0 0-6.46-4.46C12.6 3 12 3 12 3zm-6 13c.13 0 .25.01.37.03a8.96 8.96 0 0 1 5.71 2.68c.84.84 1.38 1.95 1.56 3.13H9.26c-.12-.29-.23-.58-.33-.87a6.97 6.97 0 0 0-6.46-4.46C5.9 16 6.5 16 6.5 16zm12-4c-.13 0-.25-.01-.37-.03a8.96 8.96 0 0 1-5.71-2.68c-.84-.84-1.38-1.95-1.56-3.13h3.38c.12.29.23.58.33.87a6.97 6.97 0 0 0 6.46 4.46c.65-.01 1.27-.26 1.74-.68l-3.32.2zm-6 4c-.13 0-.25-.01-.37-.03a8.96 8.96 0 0 1-5.71-2.68c-.84-.84-1.38-1.95-1.56-3.13h3.38c.12.29.23.58.33.87a6.97 6.97 0 0 0 6.46 4.46c.65-.01 1.27-.26 1.74-.68l-3.32.2z"/><circle cx="12" cy="12" r="3"/></svg><span>Inställningar</span></button></div>
-      <div id="status" class="status" role="status" aria-live="polite"><span class="spinner"></span> Hämtar senaste matsedeln…</div>
-      <div id="menu-grid" class="menu-grid" aria-live="polite"></div>
-      <p id="last-updated" class="last-updated"></p>
-    </section>
-
-    <section class="extras-section" aria-label="Väder och busstider">
-      <div class="extras-grid">
-        <section class="info-panel weather-panel" aria-labelledby="weather-heading">
-          <div class="panel-heading"><div><p class="eyebrow">I GÄVLE JUST NU</p><h2 id="weather-heading">Väder vid skolan</h2></div><span class="weather-mark" aria-hidden="true">☀</span></div>
-          <p id="weather-status" class="weather-status" role="status" aria-live="polite"><span class="spinner"></span> Hämtar vädret…</p>
-          <div id="weather-current" class="weather-current"></div>
-          <div id="weather-forecast" class="weather-forecast"></div>
-          <p class="weather-credit">Prognos från <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
-        </section>
-        <section class="info-panel bus-panel" aria-labelledby="bus-heading">
-          <div class="panel-heading"><div><p class="eyebrow">PRIVATA BUSSAR</p><h2 id="bus-heading">Busstider</h2></div><span class="bus-mark" aria-hidden="true">↗</span></div>
-          <p class="bus-intro">Tider att hålla koll på under veckan.</p>
-          <ul class="bus-list">
-            <li><span>Måndag</span><time>15:40</time></li>
-            <li><span>Tisdag</span><time>15:40</time></li>
-            <li><span>Onsdag</span><time>15:10</time></li>
-            <li><span>Torsdag</span><time>15:20</time></li>
-            <li><span>Fredag</span><time>15:20</time></li>
-          </ul>
-          <p class="bus-note">Tider enligt veckoschemat.</p>
-        </section>
+    <!-- Menu Header -->
+    <section class="menu-header" aria-labelledby="menu-heading">
+      <h2 id="menu-heading">Veckans matsedel</h2>
+      
+      <!-- Week Selector -->
+      <div class="week-selector" role="group" aria-label="Välj vecka">
+        <button id="previous-week" class="week-nav-btn" aria-label="Gå till föregående vecka">&larr; Förra</button>
+        <select id="week-select" aria-label="Veckonummer för matsedel">
+          <option value="">Laddar...</option>
+        </select>
+        <span id="week-notice" class="visually-hidden"></span>
       </div>
+
+      <!-- Cancelled Lunch Notice -->
+      <div id="cancelled-notice" class="notice notice-cancelled hidden" role="alert" aria-live="polite">
+        <p>😔 Idag ställs frukost och lunch in.</p>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menu-grid" class="menu-grid" role="region" aria-label="Matsedeln">
+        <span class="loading-message">Hämtar senaste matsedeln…</span>
+      </div>
+
+      <!-- Status Message -->
+      <p id="status" class="status-message hidden" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="calendar-section" aria-labelledby="calendar-heading">
-      <div class="calendar-panel">
-        <div class="section-heading calendar-heading"><div><p class="eyebrow">LÄSÅRET 2026/2027</p><h2 id="calendar-heading">Lov och lediga dagar</h2></div></div>
-        <ul class="holiday-list">
-          <li><span><strong>Jullov</strong><small>Efter höstterminens sista dag</small></span><time datetime="2026-12-23">23 dec–6 jan</time></li>
-          <li><span><strong>Lokala studiedagar</strong><small>Nynässkolan</small></span><time datetime="2027-01-07">7–8 jan</time></li>
-          <li><span><strong>Sportlov</strong><small>Vecka 9</small></span><time datetime="2027-03-01">1–5 mars</time></li>
-          <li><span><strong>Påsklov</strong></span><time datetime="2027-03-30">30 mars–2 april</time></li>
-          <li><span><strong>Klämdag</strong></span><time datetime="2027-05-07">7 maj</time></li>
+    <!-- Bus Schedule Section -->
+    <section class="bus-section" aria-labelledby="bus-heading">
+      <h2 id="bus-heading">Busstider (Gävle centralstation)</h2>
+      
+      <div class="bus-times">
+        <h3>Här är när bussen går:</h3>
+        <ul class="bus-list">
+          <li><span class="time-label">Tisdag 10 december</span> <span class="time-value">27:42, 28:09, 28:36, 29:05, 29:35, 29:59, 30:10, 30:41, 31:12, 31:37</span></li>
+          <li><span class="time-label">Onsdag 16 december</span> <span class="time-value">27:35, 28:04, 28:34, 29:01, 29:31, 29:56, 30:09, 30:42, 31:10, 31:40</span></li>
+          <li><span class="time-label">Torsdag 28 november</span> <span class="time-value">27:32, 28:05, 28:37, 29:04, 29:36, 30:04, 30:37, 31:07, 31:42</span></li>
+          <li><span class="time-label">Fredag 5 december</span> <span class="time-value">27:39, 28:06, 28:35, 29:02, 29:34, 30:01, 30:35, 31:05</span></li>
+          <li><span class="time-label">Söndag 7 december</span> <span class="time-value">27:54, 28:25, 28:56, 29:23, 29:55, 30:21, 30:54, 31:21, 31:46</span></li>
+          <li><span class="time-label">Tisdag 8 december</span> <span class="time-value">27:40, 28:07, 28:35, 29:02, 29:33, 30:01, 30:34, 31:06, 31:33</span></li>
+          <li><span class="time-label">Onsdag 17 december</span> <span class="time-value">27:35, 28:03, 28:34, 29:02, 29:36, 30:07, 30:36, 31:09, 31:42</span></li>
+          <li><span class="time-label">Torsdag 18 december</span> <span class="time-value">27:32, 28:05, 28:37, 29:05, 29:38, 30:06, 30:40, 31:12, 31:42</span></li>
+          <li><span class="time-label">Fredag 19 december</span> <span class="time-value">27:38, 28:05, 28:34, 29:02, 29:33, 30:01, 30:34, 31:06, 31:33</span></li>
         </ul>
-        <p class="calendar-note">Kontrollera med skolan hur de privata bussarna går på lov- och studiedagar. <a href="https://www.gavle.se/utbildning-och-barnomsorg/grundskola-och-anpassad-grundskola/lov-ledigheter-och-franvaro-inom-grundskola-och-anpassad-grundskola/lasarsdata/" target="_blank" rel="noopener">Källa: Gävle kommun ↗</a></p>
+        <p class="bus-notice">Bustider kan förändras. Kontrollera alwaysbus.se för aktuell information.</p>
       </div>
     </section>
 
-    <footer><img class="footer-logo" src="assets/nynas-logo.svg" alt=""><span>Mat som gör skoldagen lite godare.</span><a href="https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv" target="_blank" rel="noopener">Källa: Skolmaten.se ↗</a></footer>
+    <!-- School Calendar -->
+    <section class="calendar-section" aria-labelledby="calendar-heading">
+      <h2 id="calendar-heading">Friläge och helgdagar 2026/2027</h2>
+      
+      <table class="calendar-table" aria-describedby="calendar-description">
+        <thead>
+          <tr>
+            <th scope="col">Vecka</th>
+            <th scope="col">Från</th>
+            <th scope="col">Till</th>
+            <th scope="col">Lägesbeskrivning</th>
+          </tr>
+        </thead>
+        <tbody id="calendar-body">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+
+      <p id="calendar-description" class="visually-hidden">Skolkalender för friläge och helgdagar för Nynässkolan 2026/2027.</p>
+    </section>
   </main>
 
-  <div id="settings-panel" class="settings-overlay" role="dialog" aria-labelledby="settings-title">
-    <div class="settings-header">
-      <h2 id="settings-title">Personalisering</h2>
-      <button type="button" class="settings-close" aria-label="Stäng inställningspanel">×</button>
+  <!-- Settings Panel (Modal) -->
+  <div id="settings-panel" class="modal-panel hidden" role="dialog" aria-modal="false" aria-labelledby="settings-heading" aria-describedby="settings-description">
+    <header class="panel-header">
+      <h3 id="settings-heading">Inställningar</h3>
+      <button class="close-button" aria-label="Stäng inställningspanelen">&times;</button>
+    </header>
+    
+    <div class="panel-content">
+      <p id="settings-description">Välj hur du vill se matsedeln och justera andra val.</p>
+      
+      <fieldset class="settings-group">
+        <legend>Välj veckosikt</legend>
+        <div class="setting-option">
+          <input type="checkbox" id="show-weeks" name="weeks" value="all" checked>
+          <label for="show-weeks">Visa alla veckor i listan</label>
+        </div>
+        <div class="setting-option">
+          <input type="checkbox" id="hide-past-weeks" name="weeks" value="hide" checked>
+          <label for="hide-past-weeks">Dölj redan publicerade veckor</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>Visning</legend>
+        <div class="setting-option">
+          <input type="checkbox" id="hide-loading" name="view" value="loading">
+          <label for="hide-loading">Dölj laddningsmeddelanden</label>
+        </div>
+        <div class="setting-option">
+          <input type="checkbox" id="compact-views" name="view" value="compact">
+          <label for="compact-views">Kompakt vy</label>
+        </div>
+        <div class="setting-option">
+          <input type="checkbox" id="hide-week-numbers" name="view" value="numbers">
+          <label for="hide-week-numbers">Dölj veckonummer (numrerar om från 1 om du döljer alla veckor)</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>Hela året (beta)</legend>
+        <div class="setting-option">
+          <input type="checkbox" id="show-upcoming-weeks" name="view" value="upcoming">
+          <label for="show-upcoming-weeks">Visa veckor framöver</label>
+        </div>
+      </fieldset>
+      
+      <p class="settings-note">Inställningar sparas i din webbläsare. Ladda inte bort den lokala lagringen för att återställa standardinställningarna.</p>
     </div>
 
-    <div class="settings-content">
-      <!-- Theme selection -->
-      <section class="settings-section">
-        <h3>Tema</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-theme-preview"></span>
-          <div class="theme-buttons">
-            <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Ljus</button>
-            <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Mörk</button>
-            <button type="button" class="theme-btn" data-theme="midnight" aria-pressed="false">Midnight</button>
-            <button type="button" class="theme-btn" data-theme="ocean" aria-pressed="false">Ocean</button>
-            <button type="button" class="theme-btn" data-theme="lavender" aria-pressed="false">Lavendel</button>
-            <button type="button" class="theme-btn" data-theme="forest" aria-pressed="false">Skog</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Accent color -->
-      <section class="settings-section">
-        <h3>Akcentfärg</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-accent-preview"></span>
-          <div class="accent-buttons">
-            <button type="button" class="accent-btn" data-accent="#176b4a" aria-pressed="true">🟢 Grunder</button>
-            <button type="button" class="accent-btn" data-accent="#2563eb" aria-pressed="false">🔵 Blå</button>
-            <button type="button" class="accent-btn" data-accent="#dc2626" aria-pressed="false">🔴 Röd</button>
-            <button type="button" class="accent-btn" data-accent="#7c3aed" aria-pressed="false">🟣 Lila</button>
-            <button type="button" class="accent-btn" data-accent="#059669" aria-pressed="false">🟢 Mörkgrön</button>
-            <button type="button" class="accent-btn" data-accent="#f59e0b" aria-pressed="false">🟠 Gul</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Background style -->
-      <section class="settings-section">
-        <h3>Bakgrundsstil</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-bg-preview"></span>
-          <div class="bg-buttons">
-            <button type="button" class="bg-btn" data-bg="solid" aria-pressed="true">Fast</button>
-            <button type="button" class="bg-btn" data-bg="gradient" aria-pressed="false">Gradient</button>
-            <button type="button" class="bg-btn" data-bg="soft-gradient" aria-pressed="false">Mjuk gradient</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Corner radius -->
-      <section class="settings-section">
-        <h3>Korneradhet</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-corner-preview"></span>
-          <div class="corner-buttons">
-            <button type="button" class="corner-btn" data-corner="normal" aria-pressed="true">Normala</button>
-            <button type="button" class="corner-btn" data-corner="rounded" aria-pressed="false">Avrundade</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Spacing -->
-      <section class="settings-section">
-        <h3>Mellanrum</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-spacing-preview"></span>
-          <div class="spacing-buttons">
-            <button type="button" class="spacing-btn" data-spacing="compact" aria-pressed="false">Kompakt</button>
-            <button type="button" class="spacing-btn" data-spacing="comfortable" aria-pressed="true">Normalt</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Font size -->
-      <section class="settings-section">
-        <h3>Skriftstorlek</h3>
-        <div class="setting-controls">
-          <span class="setting-preview" id="settings-size-preview"></span>
-          <div class="size-buttons">
-            <button type="button" class="size-btn" data-size="small" aria-pressed="false">Liten</button>
-            <button type="button" class="size-btn" data-size="medium" aria-pressed="true">Mellan</button>
-            <button type="button" class="size-btn" data-size="large" aria-pressed="false">Stor</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reset -->
-      <section class="settings-section">
-        <h3>Återställ till standard</h3>
-        <button type="button" id="reset-settings" class="settings-reset">Återställ alla inställningar</button>
-      </section>
-    </div>
+    <footer class="panel-footer hidden" aria-hidden="true"></footer>
   </div>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-content">
+      <p>Sidan uppdateras automatiskt med den senaste matsedeln vid varje besök.</p>
+      
+      <div class="credits">
+        <span>Värdhetig design skapad av <a href="https://nynasskolan.se/" target="_blank" rel="noopener noreferrer">Nynässkolan</a>.<br>
+        Matsedeln kommer från <a href="https://skolmaten.se/" target="_blank" rel="noopener noreferrer">Skolmaten</a> och visas via GitHub Pages.<br>
+        Öppen kod på <a href="https://github.com/kallekalsong/Nynasskolan-Matsedel" target="_blank" rel="noopener noreferrer">GitHub</a>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        // No service worker for this site - static content served directly
+      });
+    }
+  </script>
 </body>
 </html>
