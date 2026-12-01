@@ -12,8 +12,206 @@ const weekShareStatus = document.querySelector("#week-share-status");
 const lastUpdated = document.querySelector("#last-updated");
 const refreshButton = document.querySelector("#refresh-button");
 const printButton = document.querySelector("#print-button");
+const settingsButton = document.querySelector("#settings-button");
 let availableWeeks = [];
 let selectedWeek = 0;
+
+/* ============================================
+   APPEARANCE & THEME SYSTEM
+   ============================================ */
+
+// Theme presets with their configurations
+const THEME_PRESETS = {
+  light: { name: "Ljus", accent: "#176b4a", bg: "solid" },
+  dark: { name: "Mörk", accent: "#e1ece4", bg: "gradient" },
+  midnight: { name: "Midnight", accent: "#5da8d9", bg: "gradient" },
+  ocean: { name: "Ocean", accent: "#0ea5e9", bg: "soft-gradient" },
+  lavender: { name: "Lavender", accent: "#c084fc", bg: "solid" },
+  forest: { name: "Forest", accent: "#2d7a36", bg: "soft-gradient" },
+};
+
+// Available accent colors (hex codes)
+const ACCENT_COLORS = [
+  "#176b4a", "#2d5f3f", "#4a7c5c", "#1e9678", "#0d5f45",
+  "#5da8d9", "#0ea5e9", "#06b6d4", "#22d3ee", "#38bdf8",
+  "#c084fc", "#a855f7", "#ec4899", "#f43f5e", "#fb7185"
+];
+
+// Get current settings from localStorage or defaults
+function getSettings() {
+  const stored = localStorage.getItem("nynasskolan-settings");
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      console.warn("Failed to parse saved settings, using defaults:", e);
+    }
+  }
+  return getDefaultSettings();
+}
+
+// Get default settings
+function getDefaultSettings() {
+  return {
+    theme: "light",
+    accent: "#176b4a",
+    bgStyle: "solid",
+    corner: "rounded",
+    spacing: "comfortable",
+    size: "normal",
+    // Pre-theme settings (fallback to default if not saved)
+  };
+}
+
+// Save settings to localStorage
+function saveSettings(settings) {
+  const current = getSettings();
+  
+  // Only save if something changed or is the first time
+  const merged = { ...current, ...settings };
+  localStorage.setItem("nynasskolan-settings", JSON.stringify(merged));
+}
+
+// Preview settings before applying - show in preview area
+function applySettings(settings, previewElement) {
+  // Save current settings
+  saveSettings(settings);
+  
+  // Apply theme
+  document.body.setAttribute("data-theme", settings.theme);
+  
+  // Apply accent color if different from default
+  if (settings.accent && settings.accent !== "#176b4a") {
+    document.documentElement.setAttribute("data-accent", settings.accent);
+  } else {
+    document.documentElement.removeAttribute("data-accent");
+  }
+  
+  // Apply background style
+  document.body.setAttribute("data-bg", settings.bgStyle);
+  
+  // Apply corner radius
+  document.body.setAttribute("data-corner", settings.corner);
+  
+  // Apply spacing
+  document.body.setAttribute("data-spacing", settings.spacing);
+  
+  // Apply font size
+  document.body.setAttribute("data-size", settings.size);
+  
+  // Trigger re-render if on current week to show any visual changes
+  if (selectedWeek !== null) {
+    renderMenu();
+  }
+}
+
+/* ============================================
+   SETTINGS PREVIEW HANDLERS
+   ============================================ */
+
+// Setup event delegation for theme buttons
+document.addEventListener("click", (e) => {
+  const target = e.target;
+  
+  // Theme selection
+  if (target.classList.contains("theme-btn")) {
+    e.preventDefault();
+    const newTheme = target.getAttribute("data-theme");
+    const settings = getSettings();
+    settings.theme = newTheme;
+    
+    // Update theme button states
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme") === newTheme);
+    });
+    
+    applySettings(settings, target);
+  }
+  
+  // Accent color selection
+  if (target.classList.contains("accent-btn")) {
+    e.preventDefault();
+    const newAccent = target.getAttribute("data-accent");
+    const settings = getSettings();
+    settings.accent = newAccent;
+    
+    // Update accent button states
+    document.querySelectorAll(".accent-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-accent") === newAccent);
+    });
+    
+    applySettings(settings, target);
+  }
+  
+  // Background style selection
+  if (target.classList.contains("bg-btn")) {
+    e.preventDefault();
+    const newBg = target.getAttribute("data-bg");
+    const settings = getSettings();
+    settings.bgStyle = newBg;
+    
+    // Update background button states
+    document.querySelectorAll(".bg-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-bg") === newBg);
+    });
+    
+    applySettings(settings, target);
+  }
+  
+  // Corner radius selection
+  if (target.classList.contains("corner-btn")) {
+    e.preventDefault();
+    const newCorner = target.getAttribute("data-corner");
+    const settings = getSettings();
+    settings.corner = newCorner;
+    
+    // Update corner button states
+    document.querySelectorAll(".corner-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-corner") === newCorner);
+    });
+    
+    applySettings(settings, target);
+  }
+  
+  // Spacing selection
+  if (target.classList.contains("spacing-btn")) {
+    e.preventDefault();
+    const newSpacing = target.getAttribute("data-spacing");
+    const settings = getSettings();
+    settings.spacing = newSpacing;
+    
+    // Update spacing button states
+    document.querySelectorAll(".spacing-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-spacing") === newSpacing);
+    });
+    
+    applySettings(settings, target);
+  }
+  
+  // Font size selection
+  if (target.classList.contains("size-btn")) {
+    e.preventDefault();
+    const newSize = target.getAttribute("data-size");
+    const settings = getSettings();
+    settings.size = newSize;
+    
+    // Update size button states
+    document.querySelectorAll(".size-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-size") === newSize);
+    });
+    
+    applySettings(settings, target);
+  }
+});
+
+// Apply initial settings when page loads
+const initialSettings = getSettings();
+applySettings(initialSettings);
+
+/* ============================================
+   END SETTINGS SYSTEM
+   ============================================ */
+
 
 function displayDate(date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
