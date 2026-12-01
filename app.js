@@ -560,12 +560,37 @@ applySavedSettings();
 
 // Open settings panel
 settingsButton.addEventListener("click", () => {
-  settingsOverlay.setAttribute("aria-modal", "true");
+  settingsOverlay.classList.add("open");
+  
+  // Hide other content for accessibility (screen readers)
+  const main = document.getElementById("status");
+  if (main) {
+    main.setAttribute("aria-hidden", "true");
+    main.setAttribute("inert", "");
+  }
+  
+  // Focus the first focusable element in the overlay (close button)
+  setTimeout(() => {
+    const closeBtn = settingsOverlay.querySelector(".settings-close");
+    if (closeBtn) {
+      closeBtn.focus();
+    }
+  }, 150);
 });
 
 // Close settings panel
 const closeSettingsPanel = () => {
-  settingsOverlay.removeAttribute("aria-modal");
+  settingsOverlay.classList.remove("open");
+  
+  // Show other content for accessibility again
+  const main = document.getElementById("status");
+  if (main) {
+    main.removeAttribute("aria-hidden");
+    main.removeAttribute("inert");
+  }
+  
+  // Return focus to the settings button or a logical place
+  document.getElementById("settings-button").focus();
 };
 
 settingsClose.addEventListener("click", closeSettingsPanel);
@@ -578,7 +603,7 @@ settingsOverlay.addEventListener("click", (event) => {
 
 // Close on Escape key
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && settingsOverlay.getAttribute("aria-modal") === "true") {
+  if (event.key === "Escape" && settingsOverlay.classList.contains("open")) {
     closeSettingsPanel();
     document.getElementById("week-select").focus();
   }

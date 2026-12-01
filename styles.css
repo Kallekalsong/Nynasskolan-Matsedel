@@ -390,7 +390,7 @@ footer{border-color:#334439;color:#aab8ae}footer a{color:#a3d0aa}
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
-.settings-overlay[aria-modal="true"] {
+.settings-overlay.open {
   opacity: 1;
   visibility: visible;
 }
@@ -409,7 +409,7 @@ footer{border-color:#334439;color:#aab8ae}footer a{color:#a3d0aa}
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.settings-overlay[aria-modal="true"] .settings-panel {
+.settings-overlay.open .settings-panel {
   transform: translateX(0);
 }
 
@@ -422,7 +422,7 @@ footer{border-color:#334439;color:#aab8ae}footer a{color:#a3d0aa}
     transform: translateY(100%);
   }
 
-  .settings-overlay[aria-modal="true"] .settings-panel {
+  .settings-overlay.open .settings-panel {
     transform: translateY(0);
   }
 }
