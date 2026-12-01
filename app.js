@@ -1,5 +1,12 @@
 const DAY_NAMES = ["Söndag", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag"];
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+
+/* ============================================
+   INITIALIZATION & DEBUGGING
+   ============================================ */
+console.log("app.js loaded - Nynässkolan Matsedel");
+console.log("DOM elements:", { grid, statusBox, weekSelect, refreshButton });
+
 const grid = document.querySelector("#menu-grid");
 const statusBox = document.querySelector("#status");
 const weekSelect = document.querySelector("#week-select");
@@ -271,7 +278,9 @@ async function copyWeekLink() {
 }
 
 function render(data) {
+  console.log("render() called with data:", data);
   if (data.status !== "ok") {
+    console.error("render: data.status !== ok, showing error");
     showError(data.error || "Det finns ingen matsedel publicerad just nu.");
     return;
   }
@@ -299,6 +308,7 @@ function render(data) {
   renderWeek(data);
 }
 function renderWeek(data) {
+  console.log("renderWeek() called with data:", data);
   const week = availableWeeks[selectedWeek];
   const days = week.days.map((day) => ({ ...day, dateObject: new Date(`${day.date}T12:00:00`) }));
   const first = days[0].dateObject;
@@ -379,14 +389,20 @@ function renderWeek(data) {
     : "Uppdateras automatiskt varje timme";
 }
 async function loadMenu() {
+  console.log("loadMenu called - fetching menu.json");
   refreshButton.disabled = true;
   statusBox.className = "status";
   statusBox.replaceChildren(Object.assign(document.createElement("span"), { className: "spinner" }), document.createTextNode(" Hämtar senaste matsedeln…"));
   try {
+    console.log("Fetching data/menu.json...");
     const response = await fetch(`data/menu.json?t=${Date.now()}`, { cache: "no-store" });
+    console.log("Fetch response status:", response.status);
     if (!response.ok) throw new Error("Matsedeln kunde inte hämtas. Kontrollera anslutningen och försök igen.");
-    render(await response.json());
+    const data = await response.json();
+    console.log("Menu JSON parsed successfully, calling render...");
+    render(data);
   } catch (error) {
+    console.error("Error in loadMenu:", error);
     showError(error.message);
   } finally {
     refreshButton.disabled = false;
