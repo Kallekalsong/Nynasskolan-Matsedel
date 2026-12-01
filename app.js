@@ -395,7 +395,7 @@ async function loadMenu() {
   statusBox.replaceChildren(Object.assign(document.createElement("span"), { className: "spinner" }), document.createTextNode(" Hämtar senaste matsedeln…"));
   try {
     console.log("Fetching data/menu.json...", new URL(window.location.href));
-    const response = await fetch(`/data/menu.json?t=${Date.now()}`, { cache: "no-store" });
+    const response = await fetch(`${window.location.origin}/data/menu.json?t=${Date.now()}`, { cache: "no-store" });
     console.log("Fetch response status:", response.status);
     if (!response.ok) throw new Error("Matsedeln kunde inte hämtas. Kontrollera anslutningen och försök igen.");
     const data = await response.json();
