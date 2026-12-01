@@ -268,20 +268,21 @@ def error_payload(error: Exception) -> dict:
 
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    import logging
     
-    # Set up logging for GitHub Actions runs
-    log_file = OUTPUT.with_name("data/fetch.log")
+    log = None  # Initialize to None in case setup fails
+    
     try:
+        log_file = OUTPUT.parent / "fetch.log"
         log_file.write_text(f"# Fetch log - {datetime.now(timezone.utc).isoformat()}\n\n", encoding="utf-8")
-        with open(log_file, "a", encoding="utf-8") as log:
-            def log_msg(msg):
-                ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                log.write(f"[{ts}] {msg}\n")
-                print(msg)
-                log.flush()
+        log = open(log_file, "a", encoding="utf-8")
+        
+        def log_msg(msg):
+            ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            log.write(f"[{ts}] {msg}\n")
+            print(msg)
+            log.flush()
     except Exception as e:
-        # Ignore logging setup failures
+        # Ignore logging setup failures, log remains None
         pass
 
     current = None
@@ -300,7 +301,7 @@ def main() -> None:
         payload = error_payload(error)
         # Try to preserve last known good data if it exists
         try:
-            old_data_path = OUTPUT.with_name("data/menu.json.backup")
+            old_data_path = OUTPUT.parent / "menu.json.backup"
             if old_data_path.exists():
                 print("Preserving last known good menu...")
                 # Move backup if needed
@@ -316,7 +317,7 @@ def main() -> None:
         print(f"Unexpected error: {error}")
         payload = error_payload(error)
         try:
-            old_data_path = OUTPUT.with_name("data/menu.json.backup")
+            old_data_path = OUTPUT.parent / "menu.json.backup"
             if old_data_path.exists():
                 print("Preserving last known good menu...")
                 import shutil
@@ -331,6 +332,10 @@ def main() -> None:
     
     if current["status"] != "ok":
         raise SystemExit(1)
+
+    # Close log file if it exists
+    if log is not None:
+        log.close()
 
 
 if __name__ == "__main__":
