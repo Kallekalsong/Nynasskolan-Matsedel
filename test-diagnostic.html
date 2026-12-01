@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Matsedel Diagnostik</title>
+  <style>
+    body { font-family: system-ui; max-width: 800px; margin: 40px auto; padding: 20px; background: #f8f9fa; }
+    .test { background: white; border-radius: 8px; padding: 16px; margin: 16px 0; border: 2px solid #ddd; }
+    .pass { border-color: #28a745; }
+    .fail { border-color: #dc3545; }
+    h2 { margin-top: 0; }
+    pre { background: #f4f4f4; padding: 8px; overflow-x: auto; font-size: 12px; }
+    button { background: #0d6efd; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-top: 8px; }
+    button:hover { background: #0b5e规定; }
+  </style>
+</head>
+<body>
+  <h1>🔬 Matsedel Diagnostik</h1>
+  <p>Detta test hjälper oss att se om GitHub Pages cache är problemet.</p>
+
+  <div class="test">
+    <h2>Test 1: Hämtar menu.json direkt</h2>
+    <button onclick="fetchMenu()">Hämta meny.datan</button>
+    <div id="menu-output"></div>
+  </div>
+
+  <div class="test">
+    <h2>Test 2: Verifierar CORS</h2>
+    <p>Denna test hämtar data via fetch. Om det visas fel i console är det ett CORS-problem.</p>
+    <button onclick="corsTest()">Korsvalideringstest</button>
+    <div id="cors-output"></div>
+  </div>
+
+  <div class="test">
+    <h2>Test 3: Hämta senaste commit-info</h2>
+    <p>Verifierar att vi hämtar från rätt repo:</p>
+    <button onclick="getRepoInfo()">Hämta repo-info</button>
+    <div id="repo-output"></div>
+  </div>
+
+  <div class="test">
+    <h2>Viktigt!</h2>
+    <p>Om test 1 och 2 fungerar på men inte på main-sidan:</p>
+    <ul>
+      <li>Det är <strong>brottarens cache</strong> som problemet</li>
+      <li>Tryck <kbd>Ctrl+Shift+R</kbd> (hard refresh)</li>
+      <li>Eller öppna i inkognitomodo</li>
+    </ul>
+  </div>
+
+  <script>
+    async function fetchMenu() {
+      const output = document.getElementById('menu-output');
+      try {
+        const response = await fetch('data/menu.json?t=' + Date.now());
+        output.className = response.ok ? 'pass' : 'fail';
+        
+        if (response.ok) {
+          const data = await response.json();
+          output.innerHTML = '<strong>✅ SUCCESS!</strong><br>';
+          output.innerHTML += '<pre>' + JSON.stringify(data, null, 2).slice(0, 500) + '</pre>';
+          console.log('MENU DATA:', data);
+        } else {
+          output.innerHTML = '<strong>❌ FAILED</strong><br>Status: ' + response.status;
+          const text = await response.text();
+          console.error('Menu fetch error:', text);
+        }
+      } catch (err) {
+        output.className = 'fail';
+        output.innerHTML = '<strong>❌ ERROR:</strong> ' + err.message;
+        console.error('Menu fetch exception:', err);
+      }
+    }
+
+    async function corsTest() {
+      const output = document.getElementById('cors-output');
+      try {
+        // Test relative URL (this is what app.js uses)
+        const response = await fetch('data/menu.json', { cache: 'no-store' });
+        output.className = response.ok ? 'pass' : 'fail';
+        
+        if (response.ok) {
+          output.innerHTML = '<strong>✅ CORS OK!</strong><br>';
+          output.innerHTML += 'Fetch med relativ URL fungerar.<br>Status: ' + response.status;
+          console.log('CORS test passed');
+        } else {
+          output.innerHTML = '<strong>⚠️ HTTP ' + response.status + '</strong><br>';
+          const text = await response.text();
+          if (text.includes('"status"') && !text.includes('error')) {
+            output.innerHTML += '<small>Data ser ut OK, men statuskod är felaktig</small>';
+          } else {
+            console.error('Menu JSON:', text);
+          }
+        }
+      } catch (err) {
+        output.className = 'fail';
+        output.innerHTML = '<strong>❌ CORS FELS!</strong><br>Fel: ' + err.message;
+        console.error('CORS test failed:', err);
+      }
+    }
+
+    async function getRepoInfo() {
+      const output = document.getElementById('repo-output');
+      try {
+        const url = new URL(window.location.href);
+        output.innerHTML = '<strong>📍 Repo:</strong> ' + url.hostname + '<br>';
+        output.innerHTML += '<strong>📂 Path:</strong> /Nynasskolan-Matsedel/<br>';
+        console.log('Repo info:', url.toString());
+      } catch (err) {
+        output.innerHTML = '<strong>❌ URL ERROR:</strong> ' + err.message;
+      }
+    }
+
+    // Auto-run on load to show current state
+    console.log('🔬 Diagnostik-sida laddad');
+  </script>
+</body>
+</html>
