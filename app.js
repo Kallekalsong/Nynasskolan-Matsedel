@@ -522,3 +522,366 @@ async function loadWeather() {
 }
 loadWeather();
 window.setInterval(loadWeather, 60 * 60 * 1000);
+
+/* ============================================
+   SETTINGS PANEL - Event Handlers & Logic
+   ============================================ */
+
+const settingsOverlay = document.getElementById("settings-panel");
+const settingsClose = document.querySelector(".settings-close");
+const resetSettingsBtn = document.getElementById("reset-settings");
+
+// Settings defaults saved to localStorage
+const defaultSettings = {
+  theme: localStorage.getItem("theme") || "light",
+  accent: localStorage.getItem("accent") || "#176b4a",
+  bg: localStorage.getItem("bg") || "solid",
+  corner: localStorage.getItem("corner") || "normal",
+  spacing: localStorage.getItem("spacing") || "comfortable",
+  size: localStorage.getItem("size") || "medium"
+};
+
+// Initialize settings from storage on page load
+function applySavedSettings() {
+  // Apply accent color globally (affects theme overrides)
+  document.documentElement.style.setProperty("--c-accent", defaultSettings.accent);
+  
+  // Store original values in localStorage for state tracking
+  localStorage.setItem("theme", defaultSettings.theme);
+  localStorage.setItem("accent", defaultSettings.accent);
+  localStorage.setItem("bg", defaultSettings.bg);
+  localStorage.setItem("corner", defaultSettings.corner);
+  localStorage.setItem("spacing", defaultSettings.spacing);
+  localStorage.setItem("size", defaultSettings.size);
+}
+
+// Apply settings from storage when page loads
+applySavedSettings();
+
+// Open settings panel
+settingsButton.addEventListener("click", () => {
+  settingsOverlay.setAttribute("aria-modal", "true");
+});
+
+// Close settings panel
+const closeSettingsPanel = () => {
+  settingsOverlay.removeAttribute("aria-modal");
+};
+
+settingsClose.addEventListener("click", closeSettingsPanel);
+
+settingsOverlay.addEventListener("click", (event) => {
+  if (event.target === settingsOverlay) {
+    closeSettingsPanel();
+  }
+});
+
+// Close on Escape key
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && settingsOverlay.getAttribute("aria-modal") === "true") {
+    closeSettingsPanel();
+    document.getElementById("week-select").focus();
+  }
+});
+
+// Theme buttons
+const themeButtons = document.querySelectorAll(".theme-btn");
+const themes = [
+  { name: "Ljus", class: "light" },
+  { name: "Mörk", class: "dark" },
+  { name: "Midnight", class: "midnight" },
+  { name: "Ocean", class: "ocean" },
+  { name: "Lavendel", class: "lavender" },
+  { name: "Skog", class: "forest" }
+];
+
+themeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const themeClass = btn.dataset.theme;
+    
+    // Remove active state from all buttons
+    themeButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set current button as active
+    btn.setAttribute("aria-pressed", "true");
+    
+    // Store in localStorage
+    localStorage.setItem("theme", themeClass);
+  });
+});
+
+// Accent color swatches with hex input
+const accentSwatchEls = document.querySelectorAll(".accent-swatch");
+let hexInputEl = null;
+let showHexInput = false;
+
+function initAccentControls() {
+  // Create hex input if needed
+  const container = document.querySelector(".accent-buttons").parentElement;
+  
+  if (!hexInputEl) {
+    hexInputEl = document.createElement("input");
+    hexInputEl.type = "text";
+    hexInputEl.className = "accent-hex-input";
+    hexInputEl.placeholder = "Hex-kod...";
+    hexInputEl.dataset.setting = "accent";
+    container.insertBefore(hexInputEl, container.children[container.children.length - 1]);
+    
+    hexInputEl.addEventListener("change", () => {
+      const hex = hexInputEl.value.trim() || defaultSettings.accent;
+      document.documentElement.style.setProperty("--c-accent", hex);
+      localStorage.setItem("accent", hex);
+    });
+  }
+  
+  showHexInput = true;
+}
+
+initAccentControls();
+
+// Accent swatch click handlers
+accentSwatchEls.forEach((swatch) => {
+  const color = swatch.dataset.accent;
+  swatch.addEventListener("click", () => {
+    // Update global accent color
+    document.documentElement.style.setProperty("--c-accent", color);
+    
+    // Store in localStorage
+    localStorage.setItem("accent", color);
+    
+    // Remove active state from all buttons
+    accentSwatchEls.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set clicked swatch as active
+    if (swatch.dataset.setting === "accent") {
+      swatch.setAttribute("aria-pressed", "true");
+    }
+  });
+});
+
+// Background style buttons
+const bgButtons = document.querySelectorAll(".bg-btn");
+bgButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const bgType = btn.dataset.bg;
+    
+    // Remove active state from all buttons
+    bgButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set current button as active
+    btn.setAttribute("aria-pressed", "true");
+    
+    // Store in localStorage
+    localStorage.setItem("bg", bgType);
+  });
+});
+
+// Create background previews
+function initBgPreviews() {
+  const container = document.querySelector(".settings-content").parentElement;
+  
+  // Find or create preview element
+  let previewContainer = document.getElementById("settings-bg-preview");
+  
+  if (!previewContainer) {
+    previewContainer = document.createElement("span");
+    previewContainer.id = "settings-bg-preview";
+    previewContainer.className = "setting-preview";
+    
+    const bgButtonsContainer = document.querySelector(".bg-buttons").parentElement;
+    const lastChild = bgButtonsContainer.lastElementChild;
+    
+    if (lastChild && lastChild.dataset.setting === "bg") {
+      bgButtonsContainer.insertBefore(previewContainer, lastChild.nextElementSibling);
+    } else if (lastChild && lastChild.nextElementSibling) {
+      bgButtonsContainer.insertBefore(previewContainer, lastChild.nextElementSibling);
+    }
+  }
+  
+  // Create preview element
+  const preview = document.createElement("span");
+  preview.style.cssText = "display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 8px; background: var(--c-bg);";
+  
+  // Solid background preview
+  const solidPreview = createBgPreview("solid", "#ffffff");
+  const gradientPreview = createBgPreview("gradient", "linear-gradient(135deg, #176b4a 0%, #89ad94 100%)");
+  
+  preview.appendChild(solidPreview);
+  preview.appendChild(gradientPreview);
+  
+  if (!previewContainer.firstChild) {
+    previewContainer.append(preview);
+  }
+}
+
+function createBgPreview(bgType, style) {
+  const div = document.createElement("div");
+  div.className = "bg-preview";
+  div.setAttribute("aria-pressed", defaultSettings.bg === bgType ? "true" : "false");
+  div.addEventListener("click", () => {
+    // Remove active state from all previews
+    const previews = document.querySelectorAll(".bg-preview");
+    previews.forEach(p => p.setAttribute("aria-pressed", "false"));
+    
+    // Set clicked preview as active and find corresponding button
+    if (div.dataset.button) {
+      const buttons = document.querySelectorAll(`.${div.dataset.button}`);
+      buttons.forEach(b => b.setAttribute("aria-pressed", "false"));
+      div.closest(".settings-section").querySelector(`.${div.dataset.button}`).setAttribute("aria-pressed", "true");
+    }
+    
+    localStorage.setItem("bg", bgType);
+  });
+  
+  if (Array.isArray(style)) {
+    div.style.background = `linear-gradient(135deg, ${style.join(", ")})`;
+  } else {
+    div.style.background = style;
+  }
+  
+  const colors = { solid: "#ffffff", gradient: "linear-gradient(135deg, #176b4a 0%, #89ad94 100%)", "soft-gradient": "radial-gradient(circle at top left, #e8f5e9 0%, #f1f8e9 40%, #ffffff 100%)" };
+  div.style.background = colors[bgType] || "#ffffff";
+  
+  return div;
+}
+
+initBgPreviews();
+
+// Corner radius buttons
+const cornerButtons = document.querySelectorAll(".corner-btn");
+cornerButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const cornerType = btn.dataset.corner;
+    
+    // Remove active state from all buttons
+    cornerButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set current button as active
+    btn.setAttribute("aria-pressed", "true");
+    
+    // Store in localStorage
+    localStorage.setItem("corner", cornerType);
+  });
+});
+
+// Create corner previews
+function initCornerPreviews() {
+  const container = document.querySelector(".settings-content").parentElement;
+  
+  let previewContainer = document.getElementById("settings-corner-preview");
+  
+  if (!previewContainer) {
+    previewContainer = document.createElement("span");
+    previewContainer.id = "settings-corner-preview";
+    previewContainer.className = "setting-preview";
+    
+    const cornerButtonsContainer = document.querySelector(".corner-buttons").parentElement;
+    const lastChild = cornerButtonsContainer.lastElementChild;
+    
+    if (lastChild && lastChild.dataset.setting === "corner") {
+      cornerButtonsContainer.insertBefore(previewContainer, lastChild.nextElementSibling);
+    } else if (lastChild && lastChild.nextElementSibling) {
+      cornerButtonsContainer.insertBefore(previewContainer, lastChild.nextElementSibling);
+    }
+  }
+  
+  // Create preview element
+  const preview = document.createElement("span");
+  preview.style.cssText = "display: flex; gap: 12px; padding: 16px; border-radius: 8px; background: var(--c-bg);";
+  
+  const previewItems = [
+    { name: "Normala", value: "normal", radius: "16px" },
+    { name: "Avrundade", value: "rounded", radius: "36px" }
+  ];
+  
+  previewItems.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "corner-preview";
+    div.style.borderRadius = item.radius;
+    div.setAttribute("aria-pressed", defaultSettings.corner === item.value ? "true" : "false");
+    div.dataset.button = "." + item.name.toLowerCase();
+    div.addEventListener("click", () => {
+      // Remove active state from all previews
+      const previews = document.querySelectorAll(".corner-preview");
+      previews.forEach(p => p.setAttribute("aria-pressed", "false"));
+      
+      // Set clicked preview as active and find corresponding button
+      if (div.dataset.button) {
+        const buttons = document.querySelectorAll(`.${div.dataset.button}`);
+        buttons.forEach(b => b.setAttribute("aria-pressed", "false"));
+        div.closest(".settings-section").querySelector(`.${div.dataset.button}`).setAttribute("aria-pressed", "true");
+      }
+      
+      localStorage.setItem("corner", item.value);
+    });
+    
+    preview.appendChild(div);
+  });
+  
+  if (!previewContainer.firstChild) {
+    previewContainer.append(preview);
+  }
+}
+
+initCornerPreviews();
+
+// Spacing buttons
+const spacingButtons = document.querySelectorAll(".spacing-btn");
+spacingButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const spacingType = btn.dataset.spacing;
+    
+    // Remove active state from all buttons
+    spacingButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set current button as active
+    btn.setAttribute("aria-pressed", "true");
+    
+    // Store in localStorage
+    localStorage.setItem("spacing", spacingType);
+  });
+});
+
+// Font size buttons
+const sizeButtons = document.querySelectorAll(".size-btn");
+sizeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const sizeType = btn.dataset.size;
+    
+    // Remove active state from all buttons
+    sizeButtons.forEach(b => b.setAttribute("aria-pressed", "false"));
+    
+    // Set current button as active
+    btn.setAttribute("aria-pressed", "true");
+    
+    // Store in localStorage
+    localStorage.setItem("size", sizeType);
+  });
+});
+
+// Reset settings to default
+resetSettingsBtn.addEventListener("click", () => {
+  if (confirm("Vill du verkligen återställa alla inställningar till standard?")) {
+    const defaults = {
+      theme: "light",
+      accent: "#176b4a",
+      bg: "solid",
+      corner: "normal",
+      spacing: "comfortable",
+      size: "medium"
+    };
+    
+    // Update document root
+    document.documentElement.style.setProperty("--c-accent", defaults.accent);
+    
+    // Reset all localStorage values
+    Object.keys(defaults).forEach(key => {
+      localStorage.setItem(key, defaults[key]);
+    });
+    
+    // Reset button states
+    const activeClass = ".theme-btn[data-theme='light'], .accent-btn[data-accent='#176b4a'], .bg-btn[data-bg='solid'], .corner-btn[data-corner='normal'], .spacing-btn[data-spacing='comfortable'], .size-btn[data-size='medium']";
+    const buttons = document.querySelectorAll(activeClass);
+    buttons.forEach(b => b.setAttribute("aria-pressed", "true"));
+  }
+});
