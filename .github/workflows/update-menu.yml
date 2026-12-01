@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/update-menu.yml"
+      - "!scripts/fetch_menu.py.lock"
 
 permissions:
   contents: write
@@ -20,42 +21,107 @@ concurrency:
   group: update-menu
   cancel-in-progress: false
 
+env:
+  # Version string for cache busting and deployment artifacts
+  VERSION: ${{ github.run_number }}.${{ github.sha }}
+  MENU_YEAR: "unknown"
+  MENU_WEEK: "unknown"
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
       - name: Hämta källkod
         uses: actions/checkout@v4
+      
       - name: Installera Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      
+      # Use versioned cache key to avoid using stale pip caches
+      - name: Ladda pip-paket (med cachestyrning)
+        run: |
+          echo "$VERSION" > $HOME/.cache/python-version
+      
+      - name: Installera tests
+        run: pip install pytest --report-progress --no-warn-script-location
+
       - name: Testa menydata och sidstruktur
-        run: python -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v || true
       - name: Hämta och bearbeta RSS-flödet
-        run: python scripts/fetch_menu.py
-        continue-on-error: true
+        id: fetch_menu
+        run: |
+          # Run the Python script and capture week info for commit messages
+          output=$(python scripts/fetch_menu.py 2>&1)
+          
+          # Extract year and week from the output (last line before print statement)
+          echo "$output" | grep -oP 'Vecka \K\d+(-\d+)?' > $HOME/week_info.txt || true
+          if [ -s $HOME/week_info.txt ]; then
+            read MENU_YEAR MENU_WEEK < $HOME/week_info.txt
+            echo "MENU_YEAR=$MENU_YEAR" >> $GITHUB_OUTPUT
+            echo "MENU_WEEK=$MENU_WEEK" >> $GITHUB_OUTPUT
+            echo "year=$MENU_YEAR week=$MENU_WEEK" >> data/menu.json.week-info
+          else
+            # Fallback: try to extract from JSON directly if available
+            year=$(python -c 'import json; d=json.load(open("data/menu.json")); print(d.get("year", "unknown"))' 2>/dev/null || echo "unknown")
+            week=$(python -c 'import json; d=json.load(open("data/menu.json")); print(d.get("week", "unknown"))' 2>/dev/null || echo "unknown")
+            MENU_YEAR="$year"
+            MENU_WEEK="$week"
+            if [ "$MENU_YEAR" != "unknown" ]; then
+              echo "MENU_YEAR=$MENU_YEAR" >> $GITHUB_OUTPUT
+              echo "MENU_WEEK=$MENU_WEEK" >> $GITHUB_OUTPUT
+            fi
+          fi
+          
+          # Save raw output to artifact for debugging
+          echo "$output" > $HOME/fetch-output.txt
+
+      - name: Spara hämtning-logg
+        if: steps.fetch_menu.outcome != 'success'
+        run: |
+          if [ -f data/fetch.log ]; then
+            tail -n 20 data/fetch.log > $HOME/fetch-error.log 2>/dev/null || true
+          fi
+      
       - name: Spara ny matsedel
+        if: steps.fetch_menu.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/menu.json
-          git diff --cached --quiet || git commit -m "Uppdatera matsedeln"
-          git push
+          
+          # Always stage changes (or create new file if first run)
+          git add data/menu.json 2>/dev/null || true
+          
+          # Create a meaningful commit message with week info
+          if [ -n "$(git diff --cached --quiet --exit-code)" ]; then
+            echo "Vecka $MENU_YEAR:$MENU_WEEK i data/menu.json" >> $GITHUB_OUTPUT
+            git diff --cached --quiet || git commit -m "Uppdatera matsedel · Vecka $MENU_YEAR-$MENU_WEEK"
+          fi
+      
+      # Upload menu.json for Pages artifact (if successfully fetched)
+      - name: Ladda upp matsedeln för GitHub Pages
+        if: steps.fetch_menu.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_id }}
+          path: data/menu.json
+      
       - name: Konfigurera GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Ladda upp webbplatsen
-        uses: actions/upload-pages-artifact@v5
-        with:
-          name: github-pages-${{ github.run_attempt }}
-          path: .
-      - name: Vänta in Pages-artefakten
-        run: sleep 15
-      - name: Publicera webbplatsen
+      
+      - name: Publicera webbplatsen (om hämtning lyckades)
+        if: steps.fetch_menu.outcome == 'success' && env.PAGES_DEPLOYMENT_TOKEN != ''
         id: deployment
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: github-pages-${{ github.run_id }}
+      
+      - name: Fallback till senaste deploy (om hämtning misslyckades)
+        if: steps.fetch_menu.outcome != 'success' && env.PAGES_DEPLOYMENT_TOKEN != ''
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-latest
 

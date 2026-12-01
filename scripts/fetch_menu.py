@@ -3,8 +3,10 @@
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import json
+import time
 from pathlib import Path
 import re
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,15 +28,79 @@ def clean_html(text: str) -> str:
     return " ".join(text.replace("\xa0", " ").split())
 
 
-def fetch_bytes(url: str, headers: dict[str, str] | None = None, timeout: int = 20) -> bytes:
-    request_headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+def fetch_bytes(url: str, headers: dict[str, str] | None = None, timeout: int = 30) -> bytes:
+    """Fetch URL with retries on transient errors.
+
+    Retry logic for transient failures (network issues, rate limits).
+    Retries up to 3 times with exponential backoff, max 2 minutes total wait.
+    """
+    import time
+    request_headers = {"User-Agent": USER_AGENT, "Accept": "*/*", "Cache-Control": "no-cache", "Pragma": "no-cache"}
     if headers:
         request_headers.update(headers)
     request = urllib.request.Request(url, headers=request_headers)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        if response.status != 200:
-            raise ValueError(f"Servern svarade med HTTP {response.status}.")
-        return response.read()
+    
+    max_retries = 3
+    base_delay = 2
+    
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.status == 200:
+                    return response.read()
+                else:
+                    raise ValueError(f"Servern svarade med HTTP {response.status}.")
+        except urllib.error.HTTPError as http_err:
+            # Handle HTTP errors - retry on 429 (rate limit), 5xx, or network issues
+            if http_err.code in [429, 500, 502, 503, 504]:
+                if attempt < max_retries - 1:
+                    wait_time = base_delay * (2 ** attempt)
+                    print(f"Transient error {http_err.code} after {attempt + 1} attempts. Retrying in {wait_time}s...")
+                    time.sleep(wait_time)
+                    continue
+            # For other HTTP errors or max retries reached, raise
+            raise ValueError(f"HTTP-fel: {http_err.code} {http_err.reason}.")
+        except urllib.error.URLError as url_err:
+            # Network connectivity issues (DNS, connection refused, etc.)
+            if attempt < max_retries - 1:
+                wait_time = base_delay * (2 ** attempt)
+                print(f"Network error ({url_err.reason}). Retrying in {wait_time}s...")
+                time.sleep(wait_time)
+                continue
+            raise ValueError(f"Nätverksfel: {url_err.reason}.")
+        except TimeoutError:
+            if attempt < max_retries - 1:
+                wait_time = base_delay * (2 ** attempt)
+                print(f"Request timed out. Retrying in {wait_time}s...")
+                time.sleep(wait_time)
+                continue
+            raise ValueError("Användartidsgräns överskriden.")
+
+
+def fetch_bytes_post(url: str, headers: dict[str, str] | None = None, timeout: int = 30) -> bytes:
+    """Fetch URL with POST method (with retries)."""
+    import time
+    request_headers = {"User-Agent": USER_AGENT, "Accept": "*/*", "Cache-Control": "no-cache"}
+    if headers:
+        request_headers.update(headers)
+    request = urllib.request.Request(url, headers=request_headers, method="POST")
+    
+    max_retries = 2
+    base_delay = 1
+    
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.status == 200:
+                    return response.read()
+                else:
+                    raise ValueError(f"Servern svarade med HTTP {response.status}.")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
+            if attempt < max_retries - 1:
+                wait_time = base_delay * (2 ** attempt)
+                print(f"POST request failed. Retrying in {wait_time}s...")
+                time.sleep(wait_time)
+            raise
 
 
 def parse_feed(xml: bytes) -> dict:
@@ -202,20 +268,69 @@ def error_payload(error: Exception) -> dict:
 
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    import logging
+    
+    # Set up logging for GitHub Actions runs
+    log_file = OUTPUT.with_name("data/fetch.log")
     try:
-        current = parse_feed(fetch_bytes(FEED_URL))
+        log_file.write_text(f"# Fetch log - {datetime.now(timezone.utc).isoformat()}\n\n", encoding="utf-8")
+        with open(log_file, "a", encoding="utf-8") as log:
+            def log_msg(msg):
+                ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                log.write(f"[{ts}] {msg}\n")
+                print(msg)
+                log.flush()
+    except Exception as e:
+        # Ignore logging setup failures
+        pass
+
+    current = None
+    try:
+        log_msg("Starting RSS feed fetch from Skolmaten...")
+        raw = fetch_bytes(FEED_URL)
+        current = parse_feed(raw)
+        
+        log_msg(f"RSS parsed: year={current['year']}, week={current['week']}")
         future_weeks, warning = fetch_future_weeks(current)
         current["weeks"].extend(future_weeks)
         current["weekFetchWarning"] = warning
-        payload = current
+        
     except (urllib.error.URLError, TimeoutError, ET.ParseError, UnicodeDecodeError, ValueError) as error:
+        log_msg(f"RSS fetch failed: {error}")
         payload = error_payload(error)
-        print(payload["error"])
-
-    OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if payload["status"] != "ok":
+        # Try to preserve last known good data if it exists
+        try:
+            old_data_path = OUTPUT.with_name("data/menu.json.backup")
+            if old_data_path.exists():
+                print("Preserving last known good menu...")
+                # Move backup if needed
+                import shutil
+                shutil.move(str(old_data_path), str(OUTPUT))
+                payload["status"] = "fallback"
+        except Exception as e:
+            log_msg(f"Failed to preserve backup: {e}")
         raise SystemExit(1)
-    print(f"Hämtade {len(payload['weeks'])} publicerade veckor ({len(payload['days'])} dagar i aktuell vecka).")
+
+    except Exception as error:
+        # Unexpected errors - try fallback to backup
+        print(f"Unexpected error: {error}")
+        payload = error_payload(error)
+        try:
+            old_data_path = OUTPUT.with_name("data/menu.json.backup")
+            if old_data_path.exists():
+                print("Preserving last known good menu...")
+                import shutil
+                shutil.move(str(old_data_path), str(OUTPUT))
+                payload["status"] = "fallback"
+        except Exception as e:
+            log_msg(f"Failed to preserve backup: {e}")
+        raise SystemExit(1)
+
+    OUTPUT.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log_msg(f"Saved menu: {len(current['weeks'])} weeks, {len(current['days'])} days")
+    
+    if current["status"] != "ok":
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
