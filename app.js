@@ -1,11 +1,163 @@
+// Initialize application - confirm script loaded successfully
+console.log("app.js initializing...");
+
 const DAY_NAMES = ["Söndag", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag"];
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 
 /* ============================================
+   SCHOOL CALENDAR (Nynässkolan 2027)
+   Datum från Gävle kommun: https://www.gavle.se/.../lokala-studiedagar-pa-de-kommunala-grundskolorna/
+   Nynässkolan studiedagar: Torsdag 7 januari, Fredag 8 januari (2027)
+   ============================================ */
+
+const NYNAS_SKOLA_HOLIDAYS_2027 = [
+  { date: "2027-01-07", dayOfWeek: "torsdag", label: "Torsdag 7 januari" },
+  { date: "2027-01-08", dayOfWeek: "fredag", label: "Fredag 8 januari" }
+];
+
+// Generera helårskalender från vecka 41 till slutet av året
+function generateSchoolCalendar(year) {
+  const rows = [];
+  
+  // Starta med första dag i januari och iterera framåt för varje vecka
+  let currentDate = new Date(year, 0, 1); // Januari 1
+  
+  while (currentDate.getFullYear() === year && currentDate.getDay() !== 0) { // Hoppa över söndagar
+    const weekLabel = `${year}-W${String(
+      Math.ceil((currentDate.getTime() - new Date(year, 0, 4).getTime() + 3 * 24 * 60 * 60 * 1000) / (7 * 24 * 60 * 60 * 1000))
+    ).padStart(2, "0")}`;
+    
+    const dayNames = [];
+    let minDay = new Date(currentDate), maxDay = new Date(currentDate);
+    
+    for (let d = 0; d < 7; d++) {
+      const dateTemp = new Date(currentDate.getTime() + (d * 24 * 60 * 60 * 1000));
+      maxDay = dateTemp;
+      dayNames.push({
+        full: dateTemp.toISOString().split("T")[0],
+        short: `${dateTemp.getDate()} ${MONTHS[dateTemp.getMonth()]}`,
+        dayOfWeek: DAY_NAMES[dateTemp.getDay()],
+        weekNum: parseInt(weekLabel.split('-')[1])
+      });
+    }
+    
+    const description = dayNames.filter(d => d.dayOfWeek === "lördag" || d.dayOfWeek === "söndag").map(d => d.short).join(", ");
+    
+    rows.push({ weekLabel, minDay: minDay.toISOString().split("T")[0], maxDay: maxDay.toISOString().split("T")[0], description });
+    
+    // Flytta framåt 7 dagar
+    currentDate = new Date(currentDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    // Stoppa efter vecka 52
+    if (parseInt(weekLabel.split('-')[1]) >= 53) break;
+  }
+  
+  return rows;
+}
+
+// Rendera skolkalender - skapar rader för kalendertabellen
+function renderSchoolCalendar(year, calendarData) {
+  const tbody = document.querySelector("#calendar-body");
+  if (!tbody) {
+    console.error("renderSchoolCalendar: Could not find #calendar-body element");
+    return;
+  }
+  
+  // Rensa befintlig innehåll i kalendertabeln
+  tbody.innerHTML = "";
+  
+  // Skapa en rad för varje vecka
+  calendarData.forEach(row => {
+    const tr = document.createElement("tr");
+    
+    // Veckokollum (th-element)
+    const thWeek = document.createElement("th");
+    thWeek.textContent = row.weekLabel;
+    tr.appendChild(thWeek);
+    
+    // Från-datum (td-element)
+    const tdFrom = document.createElement("td");
+    tdFrom.textContent = row.minDay;
+    tdFrom.classList.add("date-cell");
+    tr.appendChild(tdFrom);
+    
+    // Till-datum (td-element)
+    const tdTo = document.createElement("td");
+    tdTo.textContent = row.maxDay;
+    tdTo.classList.add("date-cell");
+    tr.appendChild(tdTo);
+    
+    // Lägesbeskrivning (td-element)
+    const tdDesc = document.createElement("td");
+    tdDesc.className = "location-status";
+    tdDesc.textContent = row.description || "";
+    tr.appendChild(tdDesc);
+    
+    tbody.appendChild(tr);
+  });
+}
+
+// Generera kalenderdata från veckor i menu-data
+function generateSchoolCalendar(year, weeks) {
+  // Filtra alla unika år och veckonummer från data.weeks
+  const yearWeekMap = {};
+  
+  weeks.forEach(week => {
+    if (week.year && week.week) {
+      const key = `${year}-${week.week}`;
+      
+      // Hitta dagens datum för denna vecka (den första dagen)
+      const firstDay = week.days?.[0]?.date;
+      const lastDay = week.days?.[week.days.length - 1]?.date || null;
+      
+      if (firstDay && lastDay) {
+        yearWeekMap[key] = {
+          weekLabel: `Vecka ${week.week}`,
+          minDay: firstDay,
+          maxDay: lastDay,
+          description: "" // Ingen studiedag för nuvarande veckor
+        };
+      }
+    }
+  });
+  
+  // Konvertera objektarray till sorterad array
+  return Object.values(yearWeekMap).sort((a, b) => {
+    const dateA = new Date(a.minDay);
+    const dateB = new Date(b.minDay);
+    return dateA - dateB;
+  });
+}
+
+// Markera studiedagar i kalendern
+function markSchoolHolidays() {
+  const holidayRows = Array.from(document.querySelectorAll("#calendar-body tr"));
+  
+  NYNAS_SKOLA_HOLIDAYS_2027.forEach(holiday => {
+    const matchingRow = holidayRows.find(row => {
+      const cells = Array.from(row.cells);
+      return cells.some(cell => cell.textContent.includes(holiday.date));
+    });
+    
+    if (matchingRow) {
+      // Hitta lägesbeskrivning-cellens och lägg till styling
+      const descCell = Array.from(matchingRow.cells).find(cell => 
+        cell.classList && cell.classList.contains("location-status")
+      );
+      
+      if (descCell) {
+        descCell.classList.add("holiday-day");
+        descCell.textContent = `${descCell.textContent || ""} 📅 Studiedag`;
+      }
+    }
+  });
+  
+  console.log(`Skolkalender: Markade ${NYNAS_SKOLA_HOLIDAYS_2027.length} studiedagar`);
+}
+
+/* ============================================
    INITIALIZATION & DEBUGGING
    ============================================ */
-console.log("app.js loaded - Nynässkolan Matsedel");
-console.log("DOM elements:", { grid, statusBox, weekSelect, refreshButton });
 
 const grid = document.querySelector("#menu-grid");
 const statusBox = document.querySelector("#status");
@@ -20,6 +172,10 @@ const lastUpdated = document.querySelector("#last-updated");
 const refreshButton = document.querySelector("#refresh-button");
 const printButton = document.querySelector("#print-button");
 const settingsButton = document.querySelector("#settings-button");
+
+console.log("app.js loaded - Nynässkolan Matsedel");
+console.log("DOM elements:", { grid, statusBox, weekSelect, refreshButton });
+
 let availableWeeks = [];
 let selectedWeek = 0;
 
@@ -389,25 +545,92 @@ function renderWeek(data) {
     : "Uppdateras automatiskt varje timme";
 }
 async function loadMenu() {
-  console.log("loadMenu called - fetching menu.json");
+  console.log("=== loadMenu called - fetching menu.json ===", new Date().toISOString());
   refreshButton.disabled = true;
   statusBox.className = "status";
   statusBox.replaceChildren(Object.assign(document.createElement("span"), { className: "spinner" }), document.createTextNode(" Hämtar senaste matsedeln…"));
+
+  // Try-catch for any errors during fetch to prevent silent failures
   try {
+    const startTime = performance.now();
+    let fetchAttempted = false;
+    
+    fetchAttempted = true;
     console.log("Fetching data/menu.json...", new URL(window.location.href));
     const url = `${window.location.origin}/data/menu.json?t=${Date.now()}`;
     console.log("Using absolute URL:", url);
-    const response = await fetch(url);
-    console.log("Fetch response status:", response.status);
-    if (!response.ok) throw new Error("Matsedeln kunde inte hämtas. Kontrollera anslutningen och försök igen.");
-    const data = await response.json();
-    console.log("Menu JSON parsed successfully, calling render...");
-    render(data);
+    
+    // Simpler fetch with explicit error handling - no silent failures
+    console.log(`[FETCH] Calling: ${url.substring(0, 80)}...`);
+    
+    try {
+      const response = await fetch(url);
+      
+      console.log(`[FETCH] Status code: ${response.status}`);
+      console.log(`[FETCH] Response headers:`, Object.fromEntries(response.headers.entries()));
+      
+      if (!response.ok) {
+        const errorBody = await response.text().catch(() => "(no content)");
+        throw new Error(`HTTP ${response.status}: ${errorBody.substring(0, 200)}...`);
+      }
+      
+      let data;
+      try {
+        data = await response.json();
+        console.log(`[FETCH] Successfully parsed JSON. Keys:`, Object.keys(data).slice(0, 10), "...");
+      } catch (parseError) {
+        const textContent = await response.text().catch(() => "[unable to read]");
+        throw new Error(`Cannot parse response as JSON: ${parseError.message}\nContent sample: ${textContent.substring(0, 200)}`);
+      }
+      console.log("Menu JSON parsed successfully, structure:", { status: data.status, year: data.year, week: data.week, hasWeeks: !!data.weeks, weeksCount: Array.isArray(data.weeks) ? data.weeks.length : 0 });
+      
+      // Log timing info before render
+      const renderTime = performance.now() - startTime;
+      console.log(`[LOADMENU] Fetch completed in ${renderTime.toFixed(2)}ms, now calling render(data)...`);
+      
+      try {
+        render(data);
+        console.log("[LOADMENU] render() called successfully");
+        
+        // Log after render to confirm menu is loaded
+        console.log("[LOADMENU] Menu rendered - checking for errors");
+        console.log("=== loadMenu completed successfully ===", new Date().toISOString());
+      } catch (renderError) {
+        console.error("[LOADMENU] Error during render:", renderError.message, renderError.stack);
+        throw renderError;
+      }
+      
+      // Ladda skolkalender
+      try {
+        loadSchoolCalendar();
+        console.log("[LOADMENU] loadSchoolCalendar() called successfully");
+      } catch (calendarError) {
+        console.error("[LOADMENU] Error during loadSchoolCalendar:", calendarError.message, calendarError.stack);
+        throw calendarError;
+      }
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+      // Undvik att sätta felmeddelande vid AbortError (timeout/internet stängd)
+      if (fetchError.name === "AbortError") {
+        console.error("Fetch timeout (30s - kontrollera internetanslutning)");
+        statusBox.textContent = "Tidsutlopp - kontrollera din internetanslutning";
+        refreshButton.disabled = false;
+        return;
+      }
+      throw fetchError;
+    } finally {
+      console.log("Inner try block completed");
+    }
   } catch (error) {
     console.error("Error in loadMenu:", error);
-    showError(error.message);
-  } finally {
-    refreshButton.disabled = false;
+    
+    // Visa felmeddelande ENDA om vi faktiskt försökte fetch
+    if (fetchAttempted) {
+      showError(error.message);
+      
+      // Återställ refresh-knappen om fetch misslyckades
+      refreshButton.disabled = false;
+    }
   }
 }
 weekSelect.addEventListener("change", () => {
@@ -788,6 +1011,88 @@ function createBgPreview(bgType, style) {
   return div;
 }
 
+/* ============================================
+   SCHOOL CALENDAR (Nynässkolan 2027)
+   Datum från Gävle kommun
+   https://www.gavle.se/.../lokala-studiedagar-pa-de-kommunala-grundskolorna/
+   Nynässkolan studiedagar: Torsdag 7 januari, Fredag 8 januari
+   ============================================ */
+
+function loadSchoolCalendar() {
+  try {
+    const today = new Date().toISOString().split("T")[0];
+    
+    console.log("[CALENDAR] Init: loadSchoolCalendar() startad - today:", today);
+    console.log("[CALENDAR] DOM Ready, checking for calendar-body element...");
+    const calendarBody = document.querySelector("#calendar-body");
+    console.log("[CALENDAR] calendarBody found:", !!calendarBody);
+    
+    if (!calendarBody) {
+    
+    // Hämta skoldatum för aktuellt läsår (använd 2027 om inget annat definierats)
+    if (!NYNAS_SKOLA_HOLIDAYS_2027.length) {
+      console.warn("Inga skoldatum definierade för Nynässkolan - kontrollera NYNAS_SKOLA_HOLIDAYS_2027 i app.js");
+    }
+    
+    // Sök efter kalendertablen (korrekt ID)
+    const calendarBody = document.querySelector("#calendar-body");
+    if (!calendarBody) {
+      console.error("Skolkalender tbody saknas i DOM - #calendar-body hittades inte");
+      return;
+    }
+    
+    // Hämta veckor från matdata JSON och generera kalender
+    const menuData = window.menuData || {};
+    const weeks = Array.isArray(menuData.weeks) ? menuData.weeks : [];
+    
+    if (weeks.length === 0) {
+      console.warn("Inga veckor att använda för skolkalender - kontrollera data.weeks");
+      // Skapa en tom kalenderrad för nuvarande datum om inget annat finns
+      const currentYear = new Date().getFullYear();
+      const currentWeek = Math.ceil((new Date().getDate() - new Date(currentYear, new Date().getMonth(), 1).getDate()) / 7 + 1);
+      
+      calendarBody.innerHTML = `
+        <tr>
+          <th>Vecka ${currentWeek}</th>
+          <td class="date-cell">${today}</td>
+          <td class="date-cell">-</td>
+          <td class="location-status">Meny laddas...</td>
+        </tr>
+      `;
+    } else {
+      // Generera kalenderdata från veckor och rendera
+      const calendarData = generateSchoolCalendar(menuData.year, weeks);
+      console.log("Genererat kalenderdata:", calendarData.length, "rader");
+      
+      if (calendarData.length > 0) {
+        renderSchoolCalendar(menuData.year, calendarData);
+        
+        // Markera studiedagar efter rendering
+        markSchoolHolidays();
+        
+        console.log(`Skolkalender laddad för ${menuData.school} ${menuData.year}`);
+        if (NYNAS_SKOLA_HOLIDAYS_2027.length) {
+          console.log(`Studiedagar: ${NYNAS_SKOLA_HOLIDAYS_2027.map(h => h.label).join(", ")}`);
+        }
+      } else {
+        // Inga veckor genererade - visa varning och tom kalender
+        console.error("generateSchoolCalendar returnerade inga rader");
+        calendarBody.innerHTML = `
+          <tr>
+            <th>Tillgänglig meny</th>
+            <td class="date-cell">${today}</td>
+            <td class="date-cell">-</td>
+            <td class="location-status">Menyladdning...</td>
+          </tr>
+        `;
+      }
+    }
+    
+  } catch (error) {
+    console.error("Error i loadSchoolCalendar:", error);
+  }
+}
+
 initBgPreviews();
 
 // Corner radius buttons
@@ -885,6 +1190,12 @@ spacingButtons.forEach((btn) => {
   });
 });
 
+// Load menu data when DOM is ready (initial page load)
+console.log("Init: Starting...");
+loadMenu();
+loadSchoolCalendar();
+console.log("Init: Complete");
+
 // Font size buttons
 const sizeButtons = document.querySelectorAll(".size-btn");
 sizeButtons.forEach((btn) => {
@@ -926,5 +1237,10 @@ resetSettingsBtn.addEventListener("click", () => {
     const activeClass = ".theme-btn[data-theme='light'], .accent-btn[data-accent='#176b4a'], .bg-btn[data-bg='solid'], .corner-btn[data-corner='normal'], .spacing-btn[data-spacing='comfortable'], .size-btn[data-size='medium']";
     const buttons = document.querySelectorAll(activeClass);
     buttons.forEach(b => b.setAttribute("aria-pressed", "true"));
+    
+    // Load school calendar after DOM is ready
+    console.log("Init: Starting...");
+    loadSchoolCalendar();
+    console.log("Init: Complete");
   }
 });
