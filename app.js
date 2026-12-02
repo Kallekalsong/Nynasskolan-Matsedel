@@ -57,80 +57,96 @@ function generateSchoolCalendar(year) {
 
 // Rendera skolkalender - skapar rader för kalendertabellen
 function renderSchoolCalendar(year, calendarData) {
-  const tbody = document.querySelector("#calendar-body");
-  if (!tbody) {
-    console.error("renderSchoolCalendar: Could not find #calendar-body element");
-    return;
+  try {
+    const tbody = document.querySelector("#calendar-body");
+    if (!tbody) {
+      console.error("renderSchoolCalendar: Could not find #calendar-body element");
+      return;
+    }
+    
+    // Rensa befintlig innehåll i kalendertabeln
+    tbody.innerHTML = "";
+    
+    console.log("[CALENDAR] renderSchoolCalendar: Skapade", calendarData.length, "rader för kalendern");
+    
+    // Rensa befintlig innehåll i kalendertabeln
+    calendarData.forEach(row => {
+      const tr = document.createElement("tr");
+      
+      // Veckokollum (th-element)
+      const thWeek = document.createElement("th");
+      thWeek.textContent = row.weekLabel;
+      tr.appendChild(thWeek);
+      
+      // Från-datum (td-element)
+      const tdFrom = document.createElement("td");
+      tdFrom.textContent = row.minDay;
+      tdFrom.classList.add("date-cell");
+      tr.appendChild(tdFrom);
+      
+      // Till-datum (td-element)
+      const tdTo = document.createElement("td");
+      tdTo.textContent = row.maxDay;
+      tdTo.classList.add("date-cell");
+      tr.appendChild(tdTo);
+      
+      // Lägesbeskrivning (td-element)
+      const tdDesc = document.createElement("td");
+      tdDesc.className = "location-status";
+      tdDesc.textContent = row.description || "";
+      tr.appendChild(tdDesc);
+      
+      tbody.appendChild(tr);
+    });
+    
+    console.log("[CALENDAR] renderSchoolCalendar: Kalendern uppdaterad, rader:", calendarData.length);
+  } catch (error) {
+    console.error("[CALENDAR] Error in renderSchoolCalendar:", error.message, error.stack);
+    throw error; // Re-throw to be caught in loadSchoolCalendar
   }
-  
-  // Rensa befintlig innehåll i kalendertabeln
-  tbody.innerHTML = "";
-  
-  // Skapa en rad för varje vecka
-  calendarData.forEach(row => {
-    const tr = document.createElement("tr");
-    
-    // Veckokollum (th-element)
-    const thWeek = document.createElement("th");
-    thWeek.textContent = row.weekLabel;
-    tr.appendChild(thWeek);
-    
-    // Från-datum (td-element)
-    const tdFrom = document.createElement("td");
-    tdFrom.textContent = row.minDay;
-    tdFrom.classList.add("date-cell");
-    tr.appendChild(tdFrom);
-    
-    // Till-datum (td-element)
-    const tdTo = document.createElement("td");
-    tdTo.textContent = row.maxDay;
-    tdTo.classList.add("date-cell");
-    tr.appendChild(tdTo);
-    
-    // Lägesbeskrivning (td-element)
-    const tdDesc = document.createElement("td");
-    tdDesc.className = "location-status";
-    tdDesc.textContent = row.description || "";
-    tr.appendChild(tdDesc);
-    
-    tbody.appendChild(tr);
-  });
 }
 
 // Generera kalenderdata från veckor i menu-data
 function generateSchoolCalendar(year, weeks) {
-  // Filtra alla unika år och veckonummer från data.weeks
-  const yearWeekMap = {};
-  
-  weeks.forEach(week => {
-    if (week.year && week.week) {
-      const key = `${year}-${week.week}`;
-      
-      // Hitta dagens datum för denna vecka (den första dagen)
-      const firstDay = week.days?.[0]?.date;
-      const lastDay = week.days?.[week.days.length - 1]?.date || null;
-      
-      if (firstDay && lastDay) {
-        yearWeekMap[key] = {
-          weekLabel: `Vecka ${week.week}`,
-          minDay: firstDay,
-          maxDay: lastDay,
-          description: "" // Ingen studiedag för nuvarande veckor
-        };
+  try {
+    console.log("[CALENDAR] generateSchoolCalendar() kallad - år:", year, "veckor:", weeks?.length);
+    // Filtra alla unika år och veckonummer från data.weeks
+    const yearWeekMap = {};
+    
+    weeks.forEach(week => {
+      if (week.year && week.week) {
+        const key = `${year}-${week.week}`;
+        
+        // Hitta dagens datum för denna vecka (den första dagen)
+        const firstDay = week.days?.[0]?.date;
+        const lastDay = week.days?.[week.days.length - 1]?.date || null;
+        
+        if (firstDay && lastDay) {
+          yearWeekMap[key] = {
+            weekLabel: `Vecka ${week.week}`,
+            minDay: firstDay,
+            maxDay: lastDay,
+            description: "" // Ingen studiedag för nuvarande veckor
+          };
+        }
       }
-    }
-  });
-  
-  // Konvertera objektarray till sorterad array
-  return Object.values(yearWeekMap).sort((a, b) => {
-    const dateA = new Date(a.minDay);
-    const dateB = new Date(b.minDay);
-    return dateA - dateB;
-  });
+    });
+    
+    // Konvertera objektarray till sorterad array
+    return Object.values(yearWeekMap).sort((a, b) => {
+      const dateA = new Date(a.minDay);
+      const dateB = new Date(b.minDay);
+      return dateA - dateB;
+    });
+  } catch (error) {
+    console.error("[CALENDAR] Error in generateSchoolCalendar:", error.message, error.stack);
+    throw error; // Re-throw to be caught in loadSchoolCalendar
+  }
 }
 
 // Markera studiedagar i kalendern
 function markSchoolHolidays() {
+  console.log("[CALENDAR] markSchoolHolidays() kallad");
   const holidayRows = Array.from(document.querySelectorAll("#calendar-body tr"));
   
   NYNAS_SKOLA_HOLIDAYS_2027.forEach(holiday => {
@@ -434,39 +450,68 @@ async function copyWeekLink() {
 }
 
 function render(data) {
-  console.log("render() called with data:", data);
-  if (data.status !== "ok") {
-    console.error("render: data.status !== ok, showing error");
-    showError(data.error || "Det finns ingen matsedel publicerad just nu.");
-    return;
+  try {
+    console.log("=== [RENDER] FUNCTION CALLED ===");
+    console.log("[RENDER] Received data object, keys:", Object.keys(data));
+    console.log("[RENDER] data.status:", data?.status);
+    
+    if (data.status !== "ok") {
+      console.error("render: data.status !== ok, showing error");
+      showError(data.error || "Det finns ingen matsedel publicerad just nu.");
+      return;
+    }
+    const oldKey = availableWeeks[selectedWeek] ? weekKey(availableWeeks[selectedWeek]) : null;
+    availableWeeks = Array.isArray(data.weeks) && data.weeks.length
+      ? data.weeks.filter((week) => Array.isArray(week.days) && week.days.length)
+      : (Array.isArray(data.days) && data.days.length ? [{ year: data.year || new Date(data.days[0].date).getFullYear(), week: data.week, days: data.days }] : []);
+    availableWeeks.sort((a, b) => a.year - b.year || a.week - b.week);
+    
+    console.log("[RENDER] availableWeeks filtered and sorted, count:", availableWeeks.length);
+    
+    if (!availableWeeks.length) {
+      console.error("[RENDER] No weeks available after filtering");
+      showError(data.error || "Det finns ingen matsedel publicerad just nu.");
+      return;
+    }
+    const requestedKey = new URLSearchParams(window.location.search).get("vecka");
+    const requested = requestedKey ? availableWeeks.findIndex((week) => weekKey(week) === requestedKey) : -1;
+    const wanted = oldKey ? availableWeeks.findIndex((week) => weekKey(week) === oldKey) : -1;
+    const current = availableWeeks.findIndex((week) => week.year === data.year && week.week === data.week);
+    
+    // Replace dropdown options
+    try {
+      weekSelect.replaceChildren(...availableWeeks.map((week) => {
+        const option = document.createElement("option");
+        option.value = weekKey(week);
+        option.textContent = weekOptionLabel(week);
+        return option;
+      }));
+      console.log("[RENDER] Dropdown options replaced, count:", availableWeeks.length);
+    } catch (e) {
+      console.error("[RENDER] Error replacing dropdown options:", e.message, e.stack);
+      throw e; // Re-throw to be caught by outer try-catch
+    }
+    
+    weekSelect.disabled = false;
+    selectedWeek = wanted >= 0 ? wanted : requested >= 0 ? requested : Math.max(0, current);
+    
+    console.log("[RENDER] Calling renderWeek(data)...");
+    renderWeek(data);
+    console.log("[RENDER] renderWeek() completed successfully");
+    
+    console.log("[RENDER] END - render completed");
+  } catch (error) {
+    console.error("[RENDER] FAILED with error:", error.message, error.stack);
+    throw error; // Re-throw to be caught in loadMenu
   }
-  const oldKey = availableWeeks[selectedWeek] ? weekKey(availableWeeks[selectedWeek]) : null;
-  availableWeeks = Array.isArray(data.weeks) && data.weeks.length
-    ? data.weeks.filter((week) => Array.isArray(week.days) && week.days.length)
-    : (Array.isArray(data.days) && data.days.length ? [{ year: data.year || new Date(data.days[0].date).getFullYear(), week: data.week, days: data.days }] : []);
-  availableWeeks.sort((a, b) => a.year - b.year || a.week - b.week);
-  if (!availableWeeks.length) {
-    showError(data.error || "Det finns ingen matsedel publicerad just nu.");
-    return;
-  }
-  const requestedKey = new URLSearchParams(window.location.search).get("vecka");
-  const requested = requestedKey ? availableWeeks.findIndex((week) => weekKey(week) === requestedKey) : -1;
-  const wanted = oldKey ? availableWeeks.findIndex((week) => weekKey(week) === oldKey) : -1;
-  const current = availableWeeks.findIndex((week) => week.year === data.year && week.week === data.week);
-  weekSelect.replaceChildren(...availableWeeks.map((week) => {
-    const option = document.createElement("option");
-    option.value = weekKey(week);
-    option.textContent = weekOptionLabel(week);
-    return option;
-  }));
-  weekSelect.disabled = false;
-  selectedWeek = wanted >= 0 ? wanted : requested >= 0 ? requested : Math.max(0, current);
-  renderWeek(data);
 }
 function renderWeek(data) {
-  console.log("renderWeek() called with data:", data);
-  const week = availableWeeks[selectedWeek];
-  const days = week.days.map((day) => ({ ...day, dateObject: new Date(`${day.date}T12:00:00`) }));
+  try {
+    console.log("=== [RENDERWEEK] FUNCTION CALLED ===");
+    console.log("[RENDERWEEK] Received data object, keys:", Object.keys(data));
+    console.log("[RENDERWEEK] data.days count:", Array.isArray(data.days) ? data.days.length : "NOT AN ARRAY");
+    const week = availableWeeks[selectedWeek];
+    const days = week.days.map((day) => ({ ...day, dateObject: new Date(`${day.date}T12:00:00`) }));
   const first = days[0].dateObject;
   const last = days[days.length - 1].dateObject;
   weekSelect.value = weekKey(week);
@@ -543,6 +588,10 @@ function renderWeek(data) {
   lastUpdated.textContent = fetchedLabel
     ? `Senast hämtad ${fetchedLabel}${data.stale ? " · Visar senast sparade meny" : ""} · Uppdateras automatiskt varje timme`
     : "Uppdateras automatiskt varje timme";
+  } catch (error) {
+    console.error("[RENDERWEEK] FAILED with error:", error.message, error.stack);
+    throw error; // Re-throw to be caught in render()
+  }
 }
 async function loadMenu() {
   console.log("=== loadMenu called - fetching menu.json ===", new Date().toISOString());
@@ -588,26 +637,46 @@ async function loadMenu() {
       const renderTime = performance.now() - startTime;
       console.log(`[LOADMENU] Fetch completed in ${renderTime.toFixed(2)}ms, now calling render(data)...`);
       
+      // Check that required selectors exist BEFORE calling render
+      console.log("[LOADMENU] Checking DOM elements before render:");
+      const weekSelectEl = document.querySelector("#week-select");
+      const gridEl = document.querySelector("#menu-grid");
+      const statusBoxEl = document.querySelector("#status-box");
+      console.log("[LOADMENU] weekSelect exists:", !!weekSelectEl);
+      console.log("[LOADMENU] grid exists:", !!gridEl);
+      console.log("[LOADMENU] statusBox exists:", !!statusBoxEl);
+      
+      if (!weekSelectEl || !gridEl) {
+        console.error("[LOADMENU] CRITICAL: Required DOM elements missing! weekSelect:", !!weekSelectEl, "grid:", !!gridEl);
+        return;
+      }
+      
+      // Wrap render in try-catch with detailed error logging
       try {
-        render(data);
-        console.log("[LOADMENU] render() called successfully");
-        
-        // Log after render to confirm menu is loaded
+        console.log("[RENDER-ENTRY] About to call render()");
+        const result = render(data);
+        console.log("[RENDER-EXIT] render() completed, result:", result !== undefined ? "returned value" : "undefined");
         console.log("[LOADMENU] Menu rendered - checking for errors");
         console.log("=== loadMenu completed successfully ===", new Date().toISOString());
       } catch (renderError) {
-        console.error("[LOADMENU] Error during render:", renderError.message, renderError.stack);
+        console.error("[RENDER-ERROR] Error during render:", renderError.message, renderError.stack);
         throw renderError;
       }
       
       // Ladda skolkalender
       try {
+        console.log("[CALENDAR-ENTRY] About to call loadSchoolCalendar()");
         loadSchoolCalendar();
-        console.log("[LOADMENU] loadSchoolCalendar() called successfully");
+        console.log("[CALENDAR-EXIT] loadSchoolCalendar() completed");
       } catch (calendarError) {
-        console.error("[LOADMENU] Error during loadSchoolCalendar:", calendarError.message, calendarError.stack);
+        console.error("[CALENDAR-ERROR] Error during loadSchoolCalendar:", calendarError.message, calendarError.stack);
         throw calendarError;
       }
+      
+      // Verify DOM state after rendering
+      console.log("[VERIFY] Grid element:", document.querySelector("#menu-grid") !== null);
+      console.log("[VERIFY] Week select value:", weekSelect.value);
+      
     } catch (fetchError) {
       clearTimeout(timeoutId);
       // Undvik att sätta felmeddelande vid AbortError (timeout/internet stängd)
@@ -1088,8 +1157,13 @@ function loadSchoolCalendar() {
       }
     }
     
+    } catch (error) {
+      console.error("Error i loadSchoolCalendar:", error);
+    } finally {
+      console.log("[CALENDAR] END - loadSchoolCalendar() completed");
+    }
   } catch (error) {
-    console.error("Error i loadSchoolCalendar:", error);
+    console.error("Error in loadSchoolCalendar outer try-catch:", error.message, error.stack);
   }
 }
 
@@ -1237,10 +1311,5 @@ resetSettingsBtn.addEventListener("click", () => {
     const activeClass = ".theme-btn[data-theme='light'], .accent-btn[data-accent='#176b4a'], .bg-btn[data-bg='solid'], .corner-btn[data-corner='normal'], .spacing-btn[data-spacing='comfortable'], .size-btn[data-size='medium']";
     const buttons = document.querySelectorAll(activeClass);
     buttons.forEach(b => b.setAttribute("aria-pressed", "true"));
-    
-    // Load school calendar after DOM is ready
-    console.log("Init: Starting...");
-    loadSchoolCalendar();
-    console.log("Init: Complete");
   }
 });

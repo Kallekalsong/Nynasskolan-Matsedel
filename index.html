@@ -51,7 +51,11 @@
     <!-- Weather Widget -->
     <section class="weather-section" aria-labelledby="weather-heading">
       <h2 id="weather-heading" class="visually-hidden">Väderwidget för Gävle</h2>
-      <div id="weather-container"></div>
+      <div id="weather-container">
+        <div id="weather-status"></div>
+        <div id="weather-current"></div>
+        <div id="weather-forecast"></div>
+      </div>
     </section>
 
     <!-- Menu Header -->
@@ -64,6 +68,7 @@
         <select id="week-select" aria-label="Veckonummer för matsedel">
           <option value="">Laddar...</option>
         </select>
+        <button id="next-week" class="week-nav-btn" aria-label="Gå till nästa vecka">Nästa &rarr;</button>
         <span id="week-notice" class="visually-hidden"></span>
       </div>
 
@@ -88,15 +93,11 @@
       <div class="bus-times">
         <h3>Här är när bussen går:</h3>
         <ul class="bus-list">
-          <li><span class="time-label">Tisdag 10 december</span> <span class="time-value">27:42, 28:09, 28:36, 29:05, 29:35, 29:59, 30:10, 30:41, 31:12, 31:37</span></li>
-          <li><span class="time-label">Onsdag 16 december</span> <span class="time-value">27:35, 28:04, 28:34, 29:01, 29:31, 29:56, 30:09, 30:42, 31:10, 31:40</span></li>
-          <li><span class="time-label">Torsdag 28 november</span> <span class="time-value">27:32, 28:05, 28:37, 29:04, 29:36, 30:04, 30:37, 31:07, 31:42</span></li>
-          <li><span class="time-label">Fredag 5 december</span> <span class="time-value">27:39, 28:06, 28:35, 29:02, 29:34, 30:01, 30:35, 31:05</span></li>
-          <li><span class="time-label">Söndag 7 december</span> <span class="time-value">27:54, 28:25, 28:56, 29:23, 29:55, 30:21, 30:54, 31:21, 31:46</span></li>
-          <li><span class="time-label">Tisdag 8 december</span> <span class="time-value">27:40, 28:07, 28:35, 29:02, 29:33, 30:01, 30:34, 31:06, 31:33</span></li>
-          <li><span class="time-label">Onsdag 17 december</span> <span class="time-value">27:35, 28:03, 28:34, 29:02, 29:36, 30:07, 30:36, 31:09, 31:42</span></li>
-          <li><span class="time-label">Torsdag 18 december</span> <span class="time-value">27:32, 28:05, 28:37, 29:05, 29:38, 30:06, 30:40, 31:12, 31:42</span></li>
-          <li><span class="time-label">Fredag 19 december</span> <span class="time-value">27:38, 28:05, 28:34, 29:02, 29:33, 30:01, 30:34, 31:06, 31:33</span></li>
+          <li><span>Måndag</span><time>15:40</time></li>
+          <li><span>Tisdag</span><time>15:40</time></li>
+          <li><span>Onsdag</span><time>15:10</time></li>
+          <li><span>Torsdag</span><time>15:20</time></li>
+          <li><span>Fredag</span><time>15:20</time></li>
         </ul>
         <p class="bus-notice">Bustider kan förändras. Kontrollera alwaysbus.se för aktuell information.</p>
       </div>
@@ -177,6 +178,11 @@
   </div>
 
   <!-- Footer -->
+  <footer id="site-footer">
+    <span id="last-updated"></span>
+    <span id="week-share-status" class="visually-hidden"></span>
+  </footer>
+
   <footer class="site-footer" role="contentinfo">
     <div class="footer-content">
       <p>Sidan uppdateras automatiskt med den senaste matsedeln vid varje besök.</p>
@@ -200,6 +206,16 @@
   
   <!-- Load app.js after DOM is ready -->
   <script src="app.js"></script>
+  
+  <!-- Diagnostics: log when script loads -->
+  <script>
+    console.log('=== DIAGNOSTICS ===');
+    console.log('index.html loaded');
+    console.log('DOM ready:', document.readyState);
+    setTimeout(() => {
+      console.log('Checking menu-grid after load:', document.getElementById('menu-grid')?.outerHTML.substring(0, 100));
+    }, 2000);
+  </script>
 
 </body>
 </html>
