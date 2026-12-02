@@ -641,7 +641,7 @@ async function loadMenu() {
       console.log("[LOADMENU] Checking DOM elements before render:");
       const weekSelectEl = document.querySelector("#week-select");
       const gridEl = document.querySelector("#menu-grid");
-      const statusBoxEl = document.querySelector("#status-box");
+      const statusBoxEl = document.querySelector("#status");
       console.log("[LOADMENU] weekSelect exists:", !!weekSelectEl);
       console.log("[LOADMENU] grid exists:", !!gridEl);
       console.log("[LOADMENU] statusBox exists:", !!statusBoxEl);
