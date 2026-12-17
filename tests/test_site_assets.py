@@ -53,9 +53,8 @@ class SiteAssetTests(unittest.TestCase):
         self.assertTrue((ROOT / "data" / "menu.json").is_file())
 
     def test_javascript_id_selectors_exist_in_html(self):
-        # The app primarily uses getElementById; also cover literal querySelector IDs.
         selectors = set(re.findall(
-            r'''(?:getElementById\s*\(\s*|querySelector(?:All)?\s*\(\s*["']#)([A-Za-z][\w-]*)''',
+            r'''(?:getElementById\s*\(\s*["']?|querySelector(?:All)?\s*\(\s*["']#)([A-Za-z][\w-]*)''',
             self.app,
         ))
         html_ids = set(self.parser.ids)
