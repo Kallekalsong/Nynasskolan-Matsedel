@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: update-menu
@@ -20,9 +22,9 @@ concurrency:
 
 jobs:
   fetch:
-    name: Hämta och validera matsedel
+    name: Hämta, testa och publicera matsedel
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Hämta källkod
         uses: actions/checkout@v4
@@ -54,6 +56,9 @@ jobs:
               raise SystemExit("Menydata saknar dagar.")
           if not data.get("weeks"):
               raise SystemExit("Menydata saknar veckor.")
+          for week in data["weeks"]:
+              if not week.get("days"):
+                  raise SystemExit(f"Vecka {week.get('year')}-W{week.get('week')} saknar dagar.")
           print(
               f"Godkänd meny: {data['school']} "
               f"vecka {data.get('week')} år {data.get('year')}, "
@@ -72,3 +77,17 @@ jobs:
             git commit -m "Uppdatera matsedel från Skolmaten"
             git push
           fi
+
+      - name: Konfigurera GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Ladda upp hela webbplatsen
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Publicera uppdaterad webbplats
+        id: deployment
+        uses: actions/deploy-pages@v5
