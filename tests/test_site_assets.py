@@ -53,12 +53,15 @@ class SiteAssetTests(unittest.TestCase):
         self.assertTrue((ROOT / "data" / "menu.json").is_file())
 
     def test_javascript_id_selectors_exist_in_html(self):
-        selectors = set(re.findall(r'''querySelector(?:All)?\(\s*["']#([A-Za-z][\w-]*)["']''', self.app))
+        # The app primarily uses getElementById; also cover literal querySelector IDs.
+        selectors = set(re.findall(
+            r'''(?:getElementById\s*\(\s*|querySelector(?:All)?\s*\(\s*["']#)([A-Za-z][\w-]*)''',
+            self.app,
+        ))
         html_ids = set(self.parser.ids)
-        self.assertTrue(selectors)
+        self.assertTrue(selectors, "No literal DOM ID lookups were found in app.js")
         self.assertEqual(selectors - html_ids, set())
 
 
 if __name__ == "__main__":
     unittest.main()
-
