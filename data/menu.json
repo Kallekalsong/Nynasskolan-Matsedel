@@ -62,7 +62,7 @@
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-21T02:16:14+00:00",
+  "fetchedAt": "2026-12-21T09:13:04+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
     {
@@ -256,6 +256,87 @@
             },
             {
               "name": "Kyckling i currysås, serveras med ris",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        }
+      ]
+    },
+    {
+      "year": 2027,
+      "week": 2,
+      "days": [
+        {
+          "date": "2027-01-11",
+          "label": "",
+          "meals": [
+            {
+              "name": "Kökets linsbiff med sourcream & oniondressing och ris",
+              "description": ""
+            },
+            {
+              "name": "Grönsaksnuggets med sourcream & oniondressing och ris",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-12",
+          "label": "",
+          "meals": [
+            {
+              "name": "Quorn Stroganoff med bulgur",
+              "description": ""
+            },
+            {
+              "name": "Korv Stroganoff med bulgur",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-13",
+          "label": "",
+          "meals": [
+            {
+              "name": "Pastasås med pesto, vitlöksmarinerade sojabönor och pasta",
+              "description": ""
+            },
+            {
+              "name": "Krämig pastasås med lax & sej, serveras med pasta",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-14",
+          "label": "",
+          "meals": [
+            {
+              "name": "Sojafärsruta med gräddsås, lingonsylt och kokt potatis",
+              "description": ""
+            },
+            {
+              "name": "Köttfärsruta med gräddsås, lingonsylt och kokt potatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-15",
+          "label": "",
+          "meals": [
+            {
+              "name": "BBQ-kryddade beanflakes med bearnaisesås och klyftpotatis",
+              "description": ""
+            },
+            {
+              "name": "BBQ-kyckling med bearnaisesås och klyftpotatis",
               "description": ""
             }
           ],
