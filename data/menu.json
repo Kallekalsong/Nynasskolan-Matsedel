@@ -2,175 +2,76 @@
   "status": "ok",
   "school": "Nynässkolan",
   "year": 2026,
-  "week": 51,
+  "week": 52,
   "days": [
     {
-      "date": "2026-12-14",
-      "label": "Måndag - Vecka 51",
+      "date": "2026-12-21",
+      "label": "Måndag - Vecka 52",
       "meals": [
         {
-          "name": "Chili sin carne med gräddfil och ris",
+          "name": "Krämig sås med morot och zucchini, serveras med pasta",
           "description": ""
         },
         {
-          "name": "Chili con carne med gräddfil och ris",
+          "name": "Krämig sås med rökt kyckling och ost, serveras med pasta",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-15",
-      "label": "Tisdag - Vecka 51",
+      "date": "2026-12-22",
+      "label": "Tisdag - Vecka 52",
       "meals": [
         {
-          "name": "Julbuffé",
+          "name": "Wok med quorn och grönsaker, sötsur sås och ris",
           "description": ""
         },
         {
-          "name": "Julbuffé",
+          "name": "Kycklingwok med grönsaker, sötsur sås och ris",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-16",
-      "label": "Onsdag - Vecka 51",
+      "date": "2026-12-23",
+      "label": "Onsdag - Vecka 52",
       "meals": [
         {
-          "name": "Pastasås med pesto, vitlöksmarinerade sojabönor och pasta",
+          "name": "Kökets linsbiff med sourcream & oniondressing och klyftpotatis",
           "description": ""
         },
         {
-          "name": "Krämig pastasås med lax & sej, serveras med pasta",
+          "name": "Grönsaksnuggets med sourcream & oniondressing och klyftpotatis",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-17",
-      "label": "Torsdag - Vecka 51",
-      "meals": [
-        {
-          "name": "Minestronesoppa med pasta, mjukt bröd och skivad ost",
-          "description": ""
-        },
-        {
-          "name": "Kycklingsoppa med kokos och röd curry, mjukt bröd och skivad ost",
-          "description": ""
-        }
-      ],
+      "date": "2026-12-24",
+      "label": "Torsdag - Vecka 52",
+      "meals": [],
       "cancelled": false
     },
     {
-      "date": "2026-12-18",
-      "label": "Fredag - Vecka 51",
-      "meals": [
-        {
-          "name": "Kebabgryta (beanflakes) med bulgur",
-          "description": ""
-        },
-        {
-          "name": "Kebabgryta med bulgur",
-          "description": ""
-        }
-      ],
+      "date": "2026-12-25",
+      "label": "Fredag - Vecka 52",
+      "meals": [],
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-20T22:30:33+00:00",
+  "fetchedAt": "2026-12-21T02:16:14+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
-    {
-      "year": 2026,
-      "week": 51,
-      "days": [
-        {
-          "date": "2026-12-14",
-          "label": "Måndag - Vecka 51",
-          "meals": [
-            {
-              "name": "Chili sin carne med gräddfil och ris",
-              "description": ""
-            },
-            {
-              "name": "Chili con carne med gräddfil och ris",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-15",
-          "label": "Tisdag - Vecka 51",
-          "meals": [
-            {
-              "name": "Julbuffé",
-              "description": ""
-            },
-            {
-              "name": "Julbuffé",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-16",
-          "label": "Onsdag - Vecka 51",
-          "meals": [
-            {
-              "name": "Pastasås med pesto, vitlöksmarinerade sojabönor och pasta",
-              "description": ""
-            },
-            {
-              "name": "Krämig pastasås med lax & sej, serveras med pasta",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-17",
-          "label": "Torsdag - Vecka 51",
-          "meals": [
-            {
-              "name": "Minestronesoppa med pasta, mjukt bröd och skivad ost",
-              "description": ""
-            },
-            {
-              "name": "Kycklingsoppa med kokos och röd curry, mjukt bröd och skivad ost",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-18",
-          "label": "Fredag - Vecka 51",
-          "meals": [
-            {
-              "name": "Kebabgryta (beanflakes) med bulgur",
-              "description": ""
-            },
-            {
-              "name": "Kebabgryta med bulgur",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        }
-      ]
-    },
     {
       "year": 2026,
       "week": 52,
       "days": [
         {
           "date": "2026-12-21",
-          "label": "",
+          "label": "Måndag - Vecka 52",
           "meals": [
             {
               "name": "Krämig sås med morot och zucchini, serveras med pasta",
@@ -185,7 +86,7 @@
         },
         {
           "date": "2026-12-22",
-          "label": "",
+          "label": "Tisdag - Vecka 52",
           "meals": [
             {
               "name": "Wok med quorn och grönsaker, sötsur sås och ris",
@@ -200,7 +101,7 @@
         },
         {
           "date": "2026-12-23",
-          "label": "",
+          "label": "Onsdag - Vecka 52",
           "meals": [
             {
               "name": "Kökets linsbiff med sourcream & oniondressing och klyftpotatis",
@@ -215,15 +116,15 @@
         },
         {
           "date": "2026-12-24",
-          "label": "",
+          "label": "Torsdag - Vecka 52",
           "meals": [],
-          "cancelled": true
+          "cancelled": false
         },
         {
           "date": "2026-12-25",
-          "label": "",
+          "label": "Fredag - Vecka 52",
           "meals": [],
-          "cancelled": true
+          "cancelled": false
         }
       ]
     },
