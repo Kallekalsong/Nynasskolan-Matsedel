@@ -2,139 +2,76 @@
   "status": "ok",
   "school": "Nynässkolan",
   "year": 2026,
-  "week": 52,
+  "week": 53,
   "days": [
     {
-      "date": "2026-12-21",
-      "label": "Måndag - Vecka 52",
+      "date": "2026-12-28",
+      "label": "Måndag - Vecka 53",
       "meals": [
         {
-          "name": "Krämig sås med morot och zucchini, serveras med pasta",
+          "name": "Tex Mex-biffar med salsacréme, nachoströssel och bulgur",
           "description": ""
         },
         {
-          "name": "Krämig sås med rökt kyckling och ost, serveras med pasta",
+          "name": "Tex Mexfärs med salsacréme, nachoströssel och bulgur",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-22",
-      "label": "Tisdag - Vecka 52",
+      "date": "2026-12-29",
+      "label": "Tisdag - Vecka 53",
       "meals": [
         {
-          "name": "Wok med quorn och grönsaker, sötsur sås och ris",
+          "name": "Färslåda med gräddsås, lingonsylt och kokt potatis",
           "description": ""
         },
         {
-          "name": "Kycklingwok med grönsaker, sötsur sås och ris",
+          "name": "Köttfärsruta med gräddsås, lingonsylt och kokt potatis",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-23",
-      "label": "Onsdag - Vecka 52",
+      "date": "2026-12-30",
+      "label": "Onsdag - Vecka 53",
       "meals": [
         {
-          "name": "Kökets linsbiff med sourcream & oniondressing och klyftpotatis",
+          "name": "Moussaka, serveras med salsacréme",
           "description": ""
         },
         {
-          "name": "Grönsaksnuggets med sourcream & oniondressing och klyftpotatis",
+          "name": "Kökets pankopanerade fisk med tartarsås och kokt potatis",
           "description": ""
         }
       ],
       "cancelled": false
     },
     {
-      "date": "2026-12-24",
-      "label": "Torsdag - Vecka 52",
+      "date": "2026-12-31",
+      "label": "Torsdag - Vecka 53",
       "meals": [],
       "cancelled": false
     },
     {
-      "date": "2026-12-25",
-      "label": "Fredag - Vecka 52",
+      "date": "2027-01-01",
+      "label": "Fredag - Vecka 53",
       "meals": [],
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-27T22:55:57+00:00",
+  "fetchedAt": "2026-12-28T02:54:10+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
-    {
-      "year": 2026,
-      "week": 52,
-      "days": [
-        {
-          "date": "2026-12-21",
-          "label": "Måndag - Vecka 52",
-          "meals": [
-            {
-              "name": "Krämig sås med morot och zucchini, serveras med pasta",
-              "description": ""
-            },
-            {
-              "name": "Krämig sås med rökt kyckling och ost, serveras med pasta",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-22",
-          "label": "Tisdag - Vecka 52",
-          "meals": [
-            {
-              "name": "Wok med quorn och grönsaker, sötsur sås och ris",
-              "description": ""
-            },
-            {
-              "name": "Kycklingwok med grönsaker, sötsur sås och ris",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-23",
-          "label": "Onsdag - Vecka 52",
-          "meals": [
-            {
-              "name": "Kökets linsbiff med sourcream & oniondressing och klyftpotatis",
-              "description": ""
-            },
-            {
-              "name": "Grönsaksnuggets med sourcream & oniondressing och klyftpotatis",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-24",
-          "label": "Torsdag - Vecka 52",
-          "meals": [],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-25",
-          "label": "Fredag - Vecka 52",
-          "meals": [],
-          "cancelled": false
-        }
-      ]
-    },
     {
       "year": 2026,
       "week": 53,
       "days": [
         {
           "date": "2026-12-28",
-          "label": "",
+          "label": "Måndag - Vecka 53",
           "meals": [
             {
               "name": "Tex Mex-biffar med salsacréme, nachoströssel och bulgur",
@@ -149,7 +86,7 @@
         },
         {
           "date": "2026-12-29",
-          "label": "",
+          "label": "Tisdag - Vecka 53",
           "meals": [
             {
               "name": "Färslåda med gräddsås, lingonsylt och kokt potatis",
@@ -164,7 +101,7 @@
         },
         {
           "date": "2026-12-30",
-          "label": "",
+          "label": "Onsdag - Vecka 53",
           "meals": [
             {
               "name": "Moussaka, serveras med salsacréme",
@@ -179,15 +116,15 @@
         },
         {
           "date": "2026-12-31",
-          "label": "",
+          "label": "Torsdag - Vecka 53",
           "meals": [],
-          "cancelled": true
+          "cancelled": false
         },
         {
           "date": "2027-01-01",
-          "label": "",
+          "label": "Fredag - Vecka 53",
           "meals": [],
-          "cancelled": true
+          "cancelled": false
         }
       ]
     },
