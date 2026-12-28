@@ -62,7 +62,7 @@
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-28T02:54:10+00:00",
+  "fetchedAt": "2026-12-28T11:45:11+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
     {
@@ -274,6 +274,87 @@
             },
             {
               "name": "BBQ-kyckling med bearnaisesås och klyftpotatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        }
+      ]
+    },
+    {
+      "year": 2027,
+      "week": 3,
+      "days": [
+        {
+          "date": "2027-01-18",
+          "label": "",
+          "meals": [
+            {
+              "name": "Kebabgryta (beanflakes) med bulgur",
+              "description": ""
+            },
+            {
+              "name": "Kebabgryta med bulgur",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-19",
+          "label": "",
+          "meals": [
+            {
+              "name": "Morotsbiff med mango-currydressing och rostad potatis",
+              "description": ""
+            },
+            {
+              "name": "Kryddstekt kyckling med mango-currydressing och rostad potatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-20",
+          "label": "",
+          "meals": [
+            {
+              "name": "Smoked tofu Carbonara med pasta och rostade solroskärnor, serveras med pasta",
+              "description": ""
+            },
+            {
+              "name": "Tomat- och linssås, serveras med pasta",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-21",
+          "label": "",
+          "meals": [
+            {
+              "name": "Chiligryta på baljväxtfärs, serveras med vitlökssås och ris",
+              "description": ""
+            },
+            {
+              "name": "Chiligryta, serveras med vitlökssås och ris",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-22",
+          "label": "",
+          "meals": [
+            {
+              "name": "Bönburgare, hamburgerdressing, bröd och klyftpotatis",
+              "description": ""
+            },
+            {
+              "name": "Fiskburgare, hamburgerdressing, bröd och klyftpotatis",
               "description": ""
             }
           ],
