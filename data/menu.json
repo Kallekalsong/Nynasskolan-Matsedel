@@ -62,7 +62,7 @@
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-29T04:41:02+00:00",
+  "fetchedAt": "2026-12-29T13:38:50+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
     {
@@ -355,6 +355,87 @@
             },
             {
               "name": "Fiskburgare, hamburgerdressing, bröd och klyftpotatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        }
+      ]
+    },
+    {
+      "year": 2027,
+      "week": 4,
+      "days": [
+        {
+          "date": "2027-01-25",
+          "label": "",
+          "meals": [
+            {
+              "name": "Quorn Bolognese med pasta",
+              "description": ""
+            },
+            {
+              "name": "Ost- och skinksås med pasta",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-26",
+          "label": "",
+          "meals": [
+            {
+              "name": "Teriyakikryddade beanbites med vitlökssås och rostad potatis",
+              "description": ""
+            },
+            {
+              "name": "Teriyakikryddad kyckling med vitlökssås och rostad potatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-27",
+          "label": "",
+          "meals": [
+            {
+              "name": "Kökets broccolibiff med kall dillsås och potatis",
+              "description": ""
+            },
+            {
+              "name": "Kökets pankopanerade alaska med kall dillsås och potatis",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-28",
+          "label": "",
+          "meals": [
+            {
+              "name": "Broccolisoppa med blomkål, tunna pannkakor, rostade solrosfrön & sylt",
+              "description": ""
+            },
+            {
+              "name": "Potatis- och purjolökssoppa med tunna pannkakor, rostade solrosfrön och sylt",
+              "description": ""
+            }
+          ],
+          "cancelled": false
+        },
+        {
+          "date": "2027-01-29",
+          "label": "",
+          "meals": [
+            {
+              "name": "Tex Mex-biffar med salsacréme, nachoströssel och ris",
+              "description": ""
+            },
+            {
+              "name": "Tex Mexfärs med salsacréme, nachoströssel och ris",
               "description": ""
             }
           ],
