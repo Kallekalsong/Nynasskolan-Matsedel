@@ -5,64 +5,18 @@
   "week": 53,
   "days": [
     {
-      "date": "2026-12-28",
-      "label": "Måndag - Vecka 53",
-      "meals": [
-        {
-          "name": "Tex Mex-biffar med salsacréme, nachoströssel och bulgur",
-          "description": ""
-        },
-        {
-          "name": "Tex Mexfärs med salsacréme, nachoströssel och bulgur",
-          "description": ""
-        }
-      ],
-      "cancelled": false
-    },
-    {
-      "date": "2026-12-29",
-      "label": "Tisdag - Vecka 53",
-      "meals": [
-        {
-          "name": "Färslåda med gräddsås, lingonsylt och kokt potatis",
-          "description": ""
-        },
-        {
-          "name": "Köttfärsruta med gräddsås, lingonsylt och kokt potatis",
-          "description": ""
-        }
-      ],
-      "cancelled": false
-    },
-    {
-      "date": "2026-12-30",
-      "label": "Onsdag - Vecka 53",
-      "meals": [
-        {
-          "name": "Moussaka, serveras med salsacréme",
-          "description": ""
-        },
-        {
-          "name": "Kökets pankopanerade fisk med tartarsås och kokt potatis",
-          "description": ""
-        }
-      ],
-      "cancelled": false
-    },
-    {
-      "date": "2026-12-31",
-      "label": "Torsdag - Vecka 53",
-      "meals": [],
-      "cancelled": false
-    },
-    {
       "date": "2027-01-01",
-      "label": "Fredag - Vecka 53",
-      "meals": [],
+      "label": "Vecka 53",
+      "meals": [
+        {
+          "name": "Ingen meny tillgänglig",
+          "description": ""
+        }
+      ],
       "cancelled": false
     }
   ],
-  "fetchedAt": "2026-12-31T21:54:45+00:00",
+  "fetchedAt": "2027-01-01T02:49:00+00:00",
   "sourceUrl": "https://skolmaten.se/api/4/rss/week/nynasskolan?locale=sv",
   "weeks": [
     {
@@ -70,60 +24,14 @@
       "week": 53,
       "days": [
         {
-          "date": "2026-12-28",
-          "label": "Måndag - Vecka 53",
-          "meals": [
-            {
-              "name": "Tex Mex-biffar med salsacréme, nachoströssel och bulgur",
-              "description": ""
-            },
-            {
-              "name": "Tex Mexfärs med salsacréme, nachoströssel och bulgur",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-29",
-          "label": "Tisdag - Vecka 53",
-          "meals": [
-            {
-              "name": "Färslåda med gräddsås, lingonsylt och kokt potatis",
-              "description": ""
-            },
-            {
-              "name": "Köttfärsruta med gräddsås, lingonsylt och kokt potatis",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-30",
-          "label": "Onsdag - Vecka 53",
-          "meals": [
-            {
-              "name": "Moussaka, serveras med salsacréme",
-              "description": ""
-            },
-            {
-              "name": "Kökets pankopanerade fisk med tartarsås och kokt potatis",
-              "description": ""
-            }
-          ],
-          "cancelled": false
-        },
-        {
-          "date": "2026-12-31",
-          "label": "Torsdag - Vecka 53",
-          "meals": [],
-          "cancelled": false
-        },
-        {
           "date": "2027-01-01",
-          "label": "Fredag - Vecka 53",
-          "meals": [],
+          "label": "Vecka 53",
+          "meals": [
+            {
+              "name": "Ingen meny tillgänglig",
+              "description": ""
+            }
+          ],
           "cancelled": false
         }
       ]
